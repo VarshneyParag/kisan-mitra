@@ -1,0 +1,32 @@
+[
+  {
+    "crop": "Wheat",
+    "season": "Rabi (Oct-Nov sowing)",
+    "common_issues": ["Yellow rust", "Aphid infestation", "Waterlogging"],
+    "advisory": "Sow between Nov 1-15 for optimal yield. Irrigate at crown root initiation (21 days), tillering (45 days), and grain filling stages. Watch for yellow rust in humid conditions - apply Propiconazole if pustules appear on leaves."
+  },
+  {
+    "crop": "Rice (Paddy)",
+    "season": "Kharif (Jun-Jul sowing)",
+    "common_issues": ["Blast disease", "Brown planthopper", "Stem borer"],
+    "advisory": "Maintain 2-5cm standing water during vegetative stage. Alternate wetting and drying saves water without yield loss. Blast disease shows as spindle-shaped lesions - use resistant varieties and avoid excess nitrogen."
+  },
+  {
+    "crop": "Cotton",
+    "season": "Kharif (Apr-May sowing)",
+    "common_issues": ["Pink bollworm", "Whitefly", "Leaf curl virus"],
+    "advisory": "Install pheromone traps for pink bollworm monitoring at 5 traps/hectare. Whitefly transmits leaf curl virus - use yellow sticky traps and neem-based sprays for early control."
+  },
+  {
+    "crop": "Tomato",
+    "season": "Year-round with variety selection",
+    "common_issues": ["Early blight", "Fruit borer", "Blossom end rot"],
+    "advisory": "Blossom end rot is caused by calcium deficiency, often from irregular watering, not disease - maintain consistent soil moisture. Early blight appears as concentric rings on lower leaves - remove affected leaves and use copper-based fungicide."
+  },
+  {
+    "crop": "Sugarcane",
+    "season": "Feb-Mar or Oct (planting)",
+    "common_issues": ["Red rot", "Early shoot borer", "Waterlogging"],
+    "advisory": "Red rot causes reddening inside the stem with alcohol smell - remove and burn infected clumps immediately, avoid ratooning infected fields. Ensure proper drainage as sugarcane is sensitive to waterlogging beyond 24 hours."
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "name": "PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)",
+    "benefit": "₹6,000 per year in 3 installments directly to bank account",
+    "eligibility": "All landholding farmer families with cultivable land",
+    "how_to_apply": "Apply online at pmkisan.gov.in or visit nearest Common Service Centre (CSC) with Aadhaar, land records, and bank passbook"
+  },
+  {
+    "name": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+    "benefit": "Crop insurance covering losses due to natural calamities, pests, and diseases",
+    "eligibility": "All farmers growing notified crops in notified areas, including sharecroppers and tenant farmers",
+    "how_to_apply": "Apply through banks, insurance companies, or CSC before the cutoff date for the crop season (Kharif/Rabi)"
+  },
+  {
+    "name": "Kisan Credit Card (KCC)",
+    "benefit": "Short-term credit for crop cultivation at subsidized interest rates (as low as 4% with timely repayment)",
+    "eligibility": "Farmers, tenant farmers, oral lessees, and sharecroppers",
+    "how_to_apply": "Apply at any bank branch with land documents and identity proof"
+  },
+  {
+    "name": "Soil Health Card Scheme",
+    "benefit": "Free soil testing and nutrient/fertilizer recommendations every 2 years",
+    "eligibility": "All farmers",
+    "how_to_apply": "Contact local Krishi Vigyan Kendra (KVK) or agriculture department office"
+  },
+  {
+    "name": "PM Krishi Sinchai Yojana (PMKSY)",
+    "benefit": "Subsidy on drip and sprinkler irrigation equipment to improve water use efficiency",
+    "eligibility": "All farmers, with higher subsidy for small/marginal and SC/ST farmers",
+    "how_to_apply": "Apply through state horticulture/agriculture department"
+  },
+  {
+    "name": "National Mission on Natural Farming",
+    "benefit": "Training and financial support for adopting chemical-free natural farming practices",
+    "eligibility": "All farmers willing to transition to natural farming",
+    "how_to_apply": "Register through state agriculture department or KVK"
+  }
+]
