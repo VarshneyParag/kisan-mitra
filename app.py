@@ -2,7 +2,7 @@
 🌾 Kisan Mitra (किसान मित्र) - AI-Powered Farmer Advisory Assistant
 Built for OOSC 4.0 Hackathon - Problem Statement 5: AI for Public Good
 
-Ultimate Version: High-Octane Glassmorphism UI, Click Ripple Animations, Native Web Speech Audio, & Exhaustive Multilingual Knowledge Engine
+Ultimate Version: High-Octane Glassmorphism UI, Click Ripple Animations, Native Web Speech Audio, & Stateful Conversational RAG Engine
 """
 
 import streamlit as st
@@ -304,6 +304,10 @@ def load_data():
 
 schemes, crops = load_data()
 
+# Initialize active crop context in session state
+if "active_crop" not in st.session_state:
+    st.session_state.active_crop = None
+
 # ---------- SIDEBAR CONTROL PANEL ----------
 with st.sidebar:
     st.markdown("""
@@ -377,11 +381,17 @@ Rules:
 - Always remain respectful, encouraging, and clear.
 """ + build_context()
 
-# ---------- EXHAUSTIVE MULTILINGUAL INTENT & RAG KNOWLEDGE ENGINE ----------
+# ---------- STATEFUL MULTILINGUAL INTENT & RAG KNOWLEDGE ENGINE ----------
 def generate_demo_response(user_query):
     query_lower = user_query.lower().strip()
     
-    # 1. GREETINGS & CONVERSATIONAL META INTENTS
+    # 1. SHORT CONVERSATIONAL ACKNOWLEDGMENTS & META INTENTS
+    if query_lower in ["ok", "okay", "theek hai", "thik hai", "accha", "achha", "thanks", "thank you", "shukriya", "धन्यवाद", "batao kuch bhi", "kya puchu main", "kya puchun", "kya poochu"]:
+        if query_lower in ["ok", "okay", "theek hai", "thik hai", "accha", "achha", "thanks", "thank you", "shukriya", "धन्यवाद"]:
+            return "🌾 **आपका स्वागत है किसान भाई!**\n\nयदि आपकी फसल (गेहूं, सरसों, धान), सिंचाई, खाद या सरकारी योजना से जुड़ा कोई और सवाल हो तो निस्संदेह पूछें।"
+        else:
+            return "🌾 **आप मुझसे इन मुख्य विषयों पर सवाल पूछ सकते हैं:**\n\n- 🌾 **फसल सलाह:** गेहूं, सरसों, धान, कपास, आलू, टमाटर या गन्ने की बुवाई व रोग नियंत्रण।\n- 💧 **सिंचाई व खाद:** पानी कब दें और यूरिया/NPK की सही मात्रा।\n- 🏛️ **सरकारी योजनाएं:** PM-KISAN ₹6,000 किश्त, फसल बीमा (PMFBY) या KCC कर्ज।"
+
     if any(w in query_lower for w in ["hi", "hello", "namaste", "नमस्ते", "kaise ho", "kya hal", "राम राम", "pranam"]):
         return "🌾 **नमस्ते किसान भाई!**\n\nमैं आपका **किसान मित्र** हूँ। मैं फसल रोग, सिंचाई, खाद (यूरिया/NPK), कीट नियंत्रण, मौसम और सरकारी योजनाओं (जैसे PM-KISAN, PMFBY, KCC) की सटीक जानकारी देता हूँ। आप अपनी फसल या समस्या के बारे में कोई भी सवाल पूछ सकते हैं!"
 
@@ -391,72 +401,74 @@ def generate_demo_response(user_query):
         prev_q = last_user_msgs[-2] if len(last_user_msgs) >= 2 else user_query
         return f"🌾 **आपने पूछा था:** *\"{prev_q}\"*\n\nक्या आप इसके बारे में कुछ और विस्तार से जानना चाहते हैं (जैसे फसल का रोग, खाद की मात्रा, सिंचाई समय या सरकारी सब्सिडी)?"
 
-    if any(w in query_lower for w in ["kya kar sakte ho", "help", "madad", "क्या करते हो", "feature", "kaam kya hai"]):
-        return "🌾 **किसान मित्र आपकी इन 4 मुख्य तरीकों से मदद करता है:**\n\n1. 💬 **फसल एडवाइजरी:** गेहूं, धान, कपास, टमाटर, गन्ने, आलू, सरसों में खाद, बीज व रोग का समाधान।\n2. 📸 **रोग पहचान:** पत्ती/पौधे की फोटो अपलोड करके बीमारी व दवा की AI जांच।\n3. 🌦️ **मौसम सलाह:** 5-दिन का लाइव मौसम पूर्वानुमान और सिंचाई का सही समय।\n4. 🏛️ **सरकारी योजनाएं:** PM-KISAN (₹6000), फसल बीमा और KCC कर्ज के लिए पात्रता व आवेदन।"
-
-    # 2. EXHAUSTIVE CROP MAPPING (Hinglish + Hindi + Synonyms)
-    crop_intents = {
-        "Wheat": {
-            "keywords": ["wheat", "gehu", "gehun", "गेहूं", "गेहुं", "गेहूँ"],
-            "title": "गेहूं (Wheat) - Rabi Season",
-            "issues": "पीला रतुआ (Yellow Rust), माहूं/चेपा (Aphids), दीमक (Termite)",
-            "advisory": "बुवाई 1-15 नवंबर के बीच करें। क्राउन रूट (21 दिन) और दाना भरने की अवस्था पर हल्की सिंचाई ज़रूर करें। पीला रतुआ दिखे तो Propiconazole 25% EC @ 1ml/L छिड़कें।"
-        },
-        "Rice (Paddy)": {
-            "keywords": ["rice", "paddy", "dhan", "धान", "chawal", "चावल"],
-            "title": "धान/चावल (Rice/Paddy) - Kharif Season",
-            "issues": "ब्लास्ट रोग (Blast), भूरा माहूं (BPH), तना छेदक (Stem Borer)",
-            "advisory": "पौध रोपाई के समय 2-5cm पानी रखें। ब्लास्ट रोग के लिए Tricyclazole 75% WP @ 0.6g/L पानी में मिलाकर छिड़कें। यूरिया की अत्यधिक मात्रा से बचें।"
-        },
-        "Cotton": {
-            "keywords": ["cotton", "kapas", "कपास", "ruba"],
-            "title": "कपास (Cotton) - Kharif Season",
-            "issues": "गुलाबी सूंडी (Pink Bollworm), सफेद मक्खी (Whitefly), पत्ती मोड़क वायरस",
-            "advisory": "प्रति एकड़ 4-5 Pheromone Traps लगाएं। सफेद मक्खी नियंत्रण के लिए नीम तेल (1500 ppm @ 5ml/L) या Profenofos 50% EC का प्रयोग करें।"
-        },
-        "Tomato": {
-            "keywords": ["tomato", "tamatar", "टमाटर"],
-            "title": "टमाटर (Tomato) - Year Round",
-            "issues": "अगेती झुलसा (Early Blight), फल छेदक (Fruit Borer), पत्तियों का पीलापन",
-            "advisory": "अगेती झुलसा के लिए Copper Oxychloride @ 3g/L छिड़कें। फल छेदक हेतु फेरोमोन ट्रैप लगाएं और सिंचाई में निरंतरता रखें।"
-        },
-        "Sugarcane": {
-            "keywords": ["sugarcane", "ganna", "गन्ना"],
-            "title": "गन्ना (Sugarcane) - Spring/Autumn",
-            "issues": "रेड रॉट (Red Rot), कंसुआ/कीट, जलभराव",
-            "advisory": "रेड रॉट से प्रभावित पौधों को उखाड़कर जला दें। खेत में 24 घंटे से अधिक पानी न भरने दें और ट्राइकोग्राम कार्ड का उपयोग करें।"
-        },
-        "Potato": {
-            "keywords": ["potato", "aloo", "आलू"],
-            "title": "आलू (Potato) - Rabi Season",
-            "issues": "पछेती झुलसा (Late Blight), पत्ती मरोड़क",
-            "advisory": "पछेती झुलसा से बचाव हेतु Mancozeb 75% WP @ 2g/L पानी में मिलाकर छिड़कें। कंद बनते समय मिट्टी चढ़ाएं।"
-        },
-        "Mustard": {
-            "keywords": ["mustard", "sarson", "सरसों"],
-            "title": "सरसों (Mustard) - Rabi Season",
-            "issues": "चेपा/माहूं (Aphids), सफेद रोली",
-            "advisory": "माहूं का प्रकोप होने पर Imidacloprid 17.8% SL @ 0.5ml/L पानी का छिड़काव शाम के समय करें।"
-        },
-        "Maize": {
-            "keywords": ["maize", "corn", "makka", "bhutta", "मक्का"],
-            "title": "मक्का (Maize) - Kharif/Rabi",
-            "issues": "फॉल आर्मीवॉर्म (Fall Armyworm), तना मक्खी",
-            "advisory": "फॉल आर्मीवॉर्म नियंत्रण हेतु Emamectin Benzoate 5% SG @ 0.4g/L पानी में मिलाकर पौधे की पोंगले (फनल) में छिड़कें।"
-        }
+    # 2. CROP SYNONYMS & STATE TRACKING
+    crop_synonyms = {
+        "Wheat": ["wheat", "gehu", "gehun", "गेहूं", "गेहुं", "गेहूँ"],
+        "Mustard": ["mustard", "sarson", "sarso", "सरसों", "सरसो"],
+        "Rice (Paddy)": ["rice", "paddy", "dhan", "धान", "chawal", "चावल"],
+        "Cotton": ["cotton", "kapas", "कपास"],
+        "Tomato": ["tomato", "tamatar", "टमाटर"],
+        "Sugarcane": ["sugarcane", "ganna", "गन्ना"],
+        "Potato": ["potato", "aloo", "alu", "आलू"],
+        "Maize": ["maize", "corn", "makka", "bhutta", "मक्का"]
     }
     
-    for crop_key, crop_info in crop_intents.items():
-        if any(k in query_lower for k in crop_info["keywords"]):
-            return (
-                f"🌾 **{crop_info['title']} की सम्पूर्ण कृषि सलाह:**\n\n"
-                f"• ⚠️ **मुख्य रोग व कीट:** {crop_info['issues']}\n"
-                f"• 💡 **विशेषज्ञ सलाह:** {crop_info['advisory']}\n"
-                f"• 🧪 **उपचार निर्देश:** बीमारी के शुरुआती लक्षण दिखते ही नीम तेल (5ml/L) या अनुशंसित दवा का छिड़काव करें।\n"
-                f"• 💧 **सिंचाई टिप:** क्रांतिक अवस्थाओं (जैसे किल्ले निकलते या दाना भरते समय) पर संतुलित नमी बनाए रखें।"
-            )
+    # Check if a crop is mentioned in the query
+    detected_crop = None
+    for crop_name, syns in crop_synonyms.items():
+        if any(s in query_lower for s in syns):
+            detected_crop = crop_name
+            st.session_state.active_crop = crop_name
+            break
 
-    # 3. EXHAUSTIVE SCHEME INTENTS
+    active_crop = st.session_state.get("active_crop")
+
+    # 3. INTENT DETECTION (IRRIGATION / FERTILIZER / DISEASE / SCHEME)
+    is_irrigation_query = any(w in query_lower for w in ["sichai", "sinchai", "paani", "pani", "water", "irrigation", "सिंचाई", "पानी", "kab du", "kab de"])
+    is_fertilizer_query = any(w in query_lower for w in ["khad", "fertilizer", "urea", "yuriya", "npk", "dap", "खाद", "यूरिया", "कितना डाले"])
+    is_disease_query = any(w in query_lower for w in ["bimari", "rog", "keeda", "kida", "pest", "spray", "dawa", "दवा", "कीड़ा", "बीमारी", "रतुआ", "rust", "sundi"])
+
+    # 4. CONTEXTUAL IRRIGATION RESPONSES
+    if is_irrigation_query:
+        if active_crop == "Wheat":
+            return "🌾 **गेहूं में सिंचाई का सही समय (4 मुख्य अवस्थाएं):**\n\n1. **पहली सिंचाई (CRI स्टेज):** बुवाई के 21 दिन बाद (यह किल्ले निकलने का सबसे मुख्य समय है)।\n2. **दूसरी सिंचाई:** बुवाई के 40-45 दिन बाद (कल्ले बनते समय)।\n3. **तीसरी सिंचाई:** 65-70 दिन बाद (फूल आते समय)।\n4. **चौथी सिंचाई:** 90-95 दिन बाद (दाना भरते समय)।\n\n💡 **टिप:** तेज हवा चलने पर सिंचाई न करें, वरना गेहूं की फसल गिर सकती है।"
+        elif active_crop == "Mustard":
+            return "🌾 **सरसों में सिंचाई का सही समय:**\n\n1. **पहली सिंचाई:** बुवाई के 30-35 दिन बाद (फूल आने से ठीक पहले)।\n2. **दूसरी सिंचाई:** बुवाई के 60-65 दिन बाद (फली बनते समय)।\n\n💡 **विशेष सावधानी:** फूल खिलते समय सिंचाई न करें, वरना फूल झड़ सकते हैं।"
+        elif active_crop == "Rice (Paddy)":
+            return "🌾 **धान में जल प्रबंधन:**\n\n- रोपाई के 15-20 दिनों तक 2-5 सेमी खड़ा पानी रखें।\n- कल्ले बनते समय और बालियां निकलते समय खेत में नमी होना बहुत जरूरी है।"
+        else:
+            return "🌾 **फसल सिंचाई सामान्य सलाह:**\n\n• **गेहूं:** पहली सिंचाई 21वें दिन (CRI स्टेज) और दाना भरते समय करें।\n• **सरसों:** पहली सिंचाई 30-35 दिन (फूल से पहले) पर करें।\n• **धान:** रोपाई के बाद खेत में नमी बनाए रखें।\n\n*(यदि आपकी फसल अलग है, तो फसल का नाम जैसे गेहूं या सरसों लिखें)*"
+
+    # 5. CONTEXTUAL FERTILIZER RESPONSES
+    if is_fertilizer_query:
+        if active_crop == "Wheat":
+            return "🌾 **गेहूं में खाद की सही मात्रा (प्रति एकड़):**\n\n- **बुवाई के समय:** 1 बोरी DAP (50 kg) + 10 kg जिंक सल्फेट।\n- **पहली सिंचाई (21 दिन):** 35-40 kg यूरिया टॉप-ड्रेसिंग करें।"
+        elif active_crop == "Mustard":
+            return "🌾 **सरसों में खाद की मात्रा:**\n\n- **बुवाई के समय:** 40 kg DAP + 10 kg सल्फर प्रति एकड़ (सल्फर से तेल की मात्रा बढ़ती है)।\n- **पहली सिंचाई पर:** 25-30 kg यूरिया दें।"
+        else:
+            return "🌾 **खाद प्रबंधन सलाह:**\n\n• बुवाई पर NPK (12:32:16) या DAP दें।\n• पहली सिंचाई के बाद यूरिया की संतुलित खुराक शाम के समय दें।"
+
+    # 6. IF CROP WAS JUST SPECIFIED
+    if detected_crop:
+        crop_details = {
+            "Wheat": ("गेहूं (Wheat)", "पीला रतुआ (Yellow Rust), माहूं/चेपा", "बुवाई 1-15 नवंबर के बीच करें। क्राउन रूट (21 दिन) और दाना भरने पर हल्की सिंचाई ज़रूर करें। पीला रतुआ दिखे तो Propiconazole 25% EC @ 1ml/L छिड़कें।"),
+            "Mustard": ("सरसों (Mustard)", "चेपा/माहूं (Aphids), सफेद रोली", "पहली सिंचाई 30-35 दिन पर करें। माहूं दिखने पर Imidacloprid 17.8% SL @ 0.5ml/L छिड़कें। तेल बढ़ाने के लिए 10 kg सल्फर ज़रूर दें।"),
+            "Rice (Paddy)": ("धान/चावल (Rice/Paddy)", "ब्लास्ट रोग, भूरा माहूं, तना छेदक", "रोपाई पर 2-5cm पानी रखें। ब्लास्ट रोग के लिए Tricyclazole 75% WP @ 0.6g/L पानी में मिलाकर छिड़कें।"),
+            "Cotton": ("कपास (Cotton)", "गुलाबी सूंडी (Pink Bollworm), सफेद मक्खी", "प्रति एकड़ 4-5 Pheromone Traps लगाएं। Neem oil (1500 ppm @ 5ml/L) या Profenofos 50% EC का प्रयोग करें।"),
+            "Tomato": ("टमाटर (Tomato)", "अगेती झुलसा, फल छेदक", "अगेती झुलसा के लिए Copper Oxychloride @ 3g/L छिड़कें। फेरोमोन ट्रैप लगाएं।"),
+            "Sugarcane": ("गन्ना (Sugarcane)", "रेड रॉट (Red Rot), कंसुआ", "रेड रॉट प्रभावित पौधों को जलाएं। 24 घंटे से अधिक पानी न भरने दें।"),
+            "Potato": ("आलू (Potato)", "पछेती झुलसा (Late Blight)", "Mancozeb 75% WP @ 2g/L पानी में मिलाकर छिड़कें। मिट्टी चढ़ाएं।"),
+            "Maize": ("मक्का (Maize)", "फॉल आर्मीवॉर्म (Fall Armyworm)", "Emamectin Benzoate 5% SG @ 0.4g/L पानी में मिलाकर पौधे की फनल में छिड़कें।")
+        }
+        name, issues, adv = crop_details.get(detected_crop, ("फसल", "कीट व रोग", "संतुलित सिंचाई व खाद दें।"))
+        return (
+            f"🌾 **{name} की सम्पूर्ण कृषि सलाह:**\n\n"
+            f"• ⚠️ **मुख्य रोग व कीट:** {issues}\n"
+            f"• 💡 **विशेषज्ञ सलाह:** {adv}\n"
+            f"• 💧 **सिंचाई पूछें:** सिंचाई का सही समय जानने के लिए *'sichai kab du'* लिखें!"
+        )
+
+    # 7. GOVERNMENT SCHEMES INTENTS
     if any(w in query_lower for w in ["pm-kisan", "pm kisan", "kisan nidhi", "6000", "samman nidhi", "kist", "किश्त"]):
         for s in schemes:
             if "PM-KISAN" in s['name']:
@@ -472,38 +484,11 @@ def generate_demo_response(user_query):
             if "KCC" in s['name']:
                 return f"🏛️ **{s['name']}**\n\n- 💰 **मुख्य लाभ:** {s['benefit']}\n- 📋 **पात्रता:** {s['eligibility']}\n- 📝 **आवेदन कैसे करें:** {s['how_to_apply']}"
 
-    if any(w in query_lower for w in ["soil", "mitti", "mridha", "मिट्टी", "jaanch"]):
-        for s in schemes:
-            if "Soil" in s['name']:
-                return f"🏛️ **{s['name']}**\n\n- 💰 **मुख्य लाभ:** {s['benefit']}\n- 📋 **पात्रता:** {s['eligibility']}\n- 📝 **आवेदन कैसे करें:** {s['how_to_apply']}"
-
-    if any(w in query_lower for w in ["sinchai", "drip", "sprinkler", "irrigation", "सिंचाई", "pump"]):
-        for s in schemes:
-            if "Sinchai" in s['name']:
-                return f"🏛️ **{s['name']}**\n\n- 💰 **मुख्य लाभ:** {s['benefit']}\n- 📋 **पात्रता:** {s['eligibility']}\n- 📝 **आवेदन कैसे करें:** {s['how_to_apply']}"
-
-    # 4. FERTILIZER & PESTICIDE INTENTS
-    if any(w in query_lower for w in ["khad", "fertilizer", "urea", "npk", "dap", "खाद", "यूरिया"]):
-        return (
-            "🌾 **संतुलित उर्वरक व खाद प्रबंधन सलाह:**\n\n"
-            "• **बुवाई के समय:** 1 एकड़ हेतु 1 बोरी DAP या NPK (12:32:16) + 10 kg ज़िंक सल्फेट दें।\n"
-            "• **पहली सिंचाई (21 दिन):** 35-40 kg यूरिया प्रति एकड़ शाम के समय छिड़कें।\n"
-            "• **जैविक टिप:** गोबर की पकी खाद या वर्मीकम्पोस्ट (2 टन/एकड़) मिलाने से मिट्टी की उर्वरता बढ़ती है।"
-        )
-
-    if any(w in query_lower for w in ["pest", "keeda", "kida", "dawa", "spray", "कीटनाशक", "दवा"]):
-        return (
-            "🌾 **कीट व रोग नियंत्रण सामान्य सलाह:**\n\n"
-            "1. **जैविक छिड़काव:** शुरुआती कीटों के लिए नीम तेल (Neem Oil 1500 ppm @ 5ml/L) पानी में मिलाकर स्प्रे करें।\n"
-            "2. **फंगल इन्फेक्शन:** कवकनाशी दवा जैसे Copper Oxychloride (3g/L) या Propiconazole (1ml/L) का छिड़काव करें।\n"
-            "3. **सावधानी:** दोपहर की तेज धूप या बारिश के दौरान स्प्रे न करें।"
-        )
-
-    # 5. DYNAMIC CONTEXTUAL FALLBACK
+    # 8. DYNAMIC FALLBACK
     return (
         f"🌾 **किसान मित्र कृषि परामर्श:**\n\n"
         f"नमस्ते किसान भाई! आपके सवाल (*\"{user_query}\"*) के संबंध में:\n\n"
-        f"• **फसल सलाह:** यदि आपका सवाल किसी फसल (गेहूं, धान, कपास, आलू, टमाटर, सरसों, गन्ना) से जुड़ा है, तो फसल का नाम लिखें ताकि हम आपको खाद, सिंचाई व रोग की सही दवा बता सकें।\n"
+        f"• **फसल सलाह:** अपनी फसल (गेहूं, सरसों, धान, कपास, आलू, टमाटर) का नाम लिखें ताकि हम खाद, सिंचाई व रोग की सही दवा बता सकें।\n"
         f"• **सरकारी योजना:** यदि आप ₹6,000 वित्तीय मदद, फसल बीमा या KCC कर्ज चाहते हैं, तो PM-KISAN या PMFBY लिखकर खोजें।\n"
         f"• **त्वरित प्रश्न:** आप ऊपर दिए गए उदाहरण बटनों पर क्लिक करके भी तुरंत जवाब पा सकते हैं!"
     )
@@ -561,7 +546,7 @@ st.markdown("""
         </div>
         <div style="display: flex; gap: 10px;">
             <span class="badge-emerald">✨ Version 2.0 Ultra</span>
-            <span class="badge-gold">⚡ Multilingual Engine</span>
+            <span class="badge-gold">⚡ Stateful RAG Engine</span>
         </div>
     </div>
 </div>
@@ -571,7 +556,7 @@ if not client:
     st.markdown("""
     <div style="background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); padding: 14px 20px; border-radius: 16px; margin-bottom: 22px; color: #FBBF24; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.2);">
         <span style="font-size: 1.4rem;">💡</span>
-        <div><b>Smart Multilingual RAG Active:</b> Grounded agricultural dataset active. (Add your Anthropic Claude API key in sidebar for live Claude 3.5 Sonnet response).</div>
+        <div><b>Smart Stateful Multilingual RAG Active:</b> Local grounded dataset active. (Add your Anthropic Claude API key in sidebar for live Claude 3.5 Sonnet response).</div>
     </div>
     """, unsafe_allow_html=True)
 
