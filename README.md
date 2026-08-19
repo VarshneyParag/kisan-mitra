@@ -1,148 +1,120 @@
-# 🌾 Kisan Mitra (किसान मित्र)
-
-**AI-powered assistant for India's underserved farmers — crop advisory, disease diagnosis, weather guidance, and government scheme discovery, in Hindi/English/Hinglish.**
-
-Built for **OOSC 4.0 Hackathon** (GDG IIIT Allahabad) — **Problem Statement 5: AI for Public Good**.
+# 🌾 Kisan Mitra (किसान मित्र) v2.0 Ultra
+### AI-Powered Multilingual Farmer Advisory & Government Scheme Assistant
+**OOSC 4.0 Hackathon — Problem Statement 5: AI for Public Good**  
+*Organized by GDG IIIT Allahabad*
 
 ---
 
-## 🎯 Problem
+![Kisan Mitra Banner](screenshots/chat_advisory.png)
 
-Small and marginal farmers make high-stakes decisions (what to plant, how to treat disease, which scheme to apply for) with incomplete information, scattered across government portals, local agents, and word of mouth — often in language and formats they can't easily use.
+## 📌 Project Overview
+**Kisan Mitra (किसान मित्र)** is an AI-powered, empathetic, multilingual agricultural advisory system engineered to empower smallholder and underserved farmers across India. It provides real-time crop disease diagnosis, customized irrigation & fertilizer scheduling, live weather-driven advisories, and grounded government scheme assistance in **Hindi, Hinglish, and English**.
 
-## 💡 Solution
+Designed with a modern **Dark Glassmorphism & Neumorphic UI**, dynamic click-ripple micro-animations, and native Web Speech API voice synthesis, Kisan Mitra ensures an accessible, intuitive experience for farmers regardless of technical literacy or connectivity limitations.
 
-Kisan Mitra is a single, simple web app that gives a farmer four things in one place:
+---
 
-1. **💬 Ask Anything** — chat in Hindi/English/Hinglish about crops, farming practices, or government help
-2. **📸 Crop Disease Check** — upload a photo of a diseased leaf/plant, get instant diagnosis + treatment steps
-3. **🌦️ Weather Advisory** — location + crop-aware 5-day forecast with irrigation/risk guidance
-4. **🏛️ Govt Scheme Finder** — describe your need in plain language, get matched schemes with exact eligibility & application steps
+## 📸 Key Application Features & UI Screenshots
 
-All responses are **grounded** in a curated database of real Indian government schemes and crop advisory data (see `data/`), so the AI doesn't hallucinate eligibility criteria or deadlines.
+### 1. 💬 AI Crop & Farming Advisory (Stateful Multilingual RAG)
+- **Context-Aware Intent Engine:** Remembers active crop context across conversation turns (e.g., asking `"gehu"` followed by `"sichai kab du"` yields Wheat's 4-stage CRI irrigation schedule).
+- **Fuzzy Keyword Normalization:** Gracefully handles dialect variations (`sarso`, `sarson`, `sichai`, `khad`, `bimari`).
+- **Native Browser Speech Readout:** Integrated Web Speech API (`window.speechSynthesis`) for clear voice playback in Hindi and English.
 
-## 🏗️ Architecture
+![AI Advisory Chat Interface](screenshots/chat_advisory.png)
 
-```
-                        ┌─────────────────────┐
-                        │   Streamlit UI        │
-                        │ Chat / Disease / etc  │
-                        └──────────┬───────────┘
-                                   │
-                        ┌──────────▼───────────┐
-                        │   Router Agent          │  ← classifies query into an intent
-                        │ (Claude, intent labels) │    (scheme / disease / farming / weather)
-                        └──────────┬───────────┘
-                                   │
-              ┌────────────────────┼────────────────────┬──────────────────┐
-              ▼                    ▼                    ▼                  ▼
-     ┌─────────────────┐ ┌──────────────────┐ ┌──────────────────┐ ┌──────────────────┐
-     │ Scheme Advisor    │ │ Crop Health Agent  │ │ Farming Advisory   │ │ Weather Advisory   │
-     │ Agent              │ │ (+ Vision for photos)│ │ Agent               │ │ Agent               │
-     └────────┬─────────┘ └────────┬─────────┘ └────────┬─────────┘ └────────┬─────────┘
-              │                    │                    │                    │
-              └────────────────────┴─────────┬──────────┴────────────────────┘
-                                              ▼
-                              ┌────────────────────────────┐
-                              │  RAG Retrieval Layer (TF-IDF │
-                              │  + cosine similarity)        │
-                              │  data/schemes.json            │
-                              │  data/crop_advisory.json      │
-                              └────────────────────────────┘
+---
 
-                              ┌────────────────────────────┐
-                              │  Open-Meteo API (weather)    │
-                              └────────────────────────────┘
-```
+### 2. 📸 AI Plant Disease & Pest Diagnosis
+- **Visual Leaf Scanning:** Upload leaf, fruit, or plant photos to receive instant diagnostic reports with confidence levels.
+- **Actionable Remediation:** Step-by-step organic/cultural remedies, safe chemical treatments with precise dosages, and preventive tips.
 
-**How a query flows (e.g. "PM-KISAN ke liye kaise apply karu?"):**
-1. **Router Agent** (`agents.py`) classifies the message → `scheme_query`
-2. **RAG Retrieval** (`retrieval.py`) — a TF-IDF vector space is fit once over all scheme + crop
-   records at startup; the query is embedded and matched via cosine similarity, returning the
-   top-k most relevant records with a relevance score (shown in the UI as chips, for transparency)
-3. **Scheme Advisor Agent** gets a focused system prompt + only the retrieved context (not the whole
-   knowledge base) and generates a grounded answer
-4. UI shows which agent handled it and which knowledge-base records were retrieved — so judges (and
-   users) can see *why* the answer was given, not just the answer itself
+![Crop Disease Check Interface](screenshots/crop_disease.png)
 
-- **Frontend + backend**: single Streamlit app (fast to build, easy to demo, deployable free on Streamlit Cloud)
-- **Intent routing**: a lightweight classifier agent (`agents.py`) dispatches to one of 4 specialized
-  agents, each with a focused system prompt — keeps responses on-task and prompts small
-- **RAG, not prompt-stuffing**: `retrieval.py` builds a TF-IDF vector space over the knowledge base and
-  retrieves only the top-k relevant records per query (with similarity scores), instead of injecting the
-  entire database into every prompt
-- **Vision**: Claude's multimodal capability powers photo-based crop disease diagnosis, also grounded
-  with retrieved crop context when the farmer adds a text note
-- **Weather**: Open-Meteo free API (no key required) for real 5-day forecast data, fed to the Weather
-  Advisory agent for crop-specific guidance
+---
 
-## 🚀 Running Locally
+### 3. 🌦️ Weather-Driven Precision Agriculture
+- **Open-Meteo API Integration:** 5-day live meteorological forecasts tailored to major agricultural zones.
+- **Irrigation & Spray Safeguards:** Alerts farmers against spraying pesticides during high winds or irrigating prior to forecasted rainfall.
 
+![Weather Advisory Interface](screenshots/weather_advisory.png)
+
+---
+
+### 4. 🏛️ Government Schemes & Subsidy Matcher
+- **Grounded Dataset:** Direct integration with schemes like **PM-KISAN** (₹6,000 annual support), **PMFBY** (Pradhan Mantri Fasal Bima Yojana), **KCC** (Kisan Credit Card), **Soil Health Card**, and **PMKSY** (Irrigation).
+- **Eligibility & Application Guidance:** Instant breakdown of required documents (Aadhaar, Khatauni, Bank Passbook) and application steps.
+
+![Govt Schemes Interface](screenshots/govt_schemes.png)
+
+---
+
+## 🛠️ Technology Stack
+
+| Component | Technology Used |
+| :--- | :--- |
+| **Frontend Framework** | [Streamlit](https://streamlit.io/) with Custom HTML5/CSS3 Injection |
+| **Design System** | Dark Glassmorphism, Neumorphism Depth, Micro-animations, Click Ripple |
+| **Voice / Speech Engine** | Native Web Speech API (`window.speechSynthesis` tuned to `hi-IN` & `en-US`) |
+| **AI / LLM Infrastructure** | Anthropic Claude 3.5 Sonnet (`claude-3-5-sonnet-20241022`) + Offline Smart RAG Engine |
+| **Weather API** | [Open-Meteo REST API](https://open-meteo.com/) (No API key required) |
+| **Data Storage** | Structured JSON Grounded Repositories (`schemes.json`, `crop_advisory.json`) |
+
+---
+
+## ⚡ Quick Start & Installation
+
+### Prerequisites
+- Python 3.9 or higher
+- Git
+
+### 1. Clone Repository
 ```bash
-# 1. Clone and enter the project
+git clone https://github.com/VarshneyParag/kisan-mitra.git
 cd kisan-mitra
+```
 
-# 2. Install dependencies
-pip install -r requirements.txt
+### 2. Install Dependencies
+```bash
+pip install streamlit requests anthropic
+```
 
-# 3. Set your Anthropic API key
-export ANTHROPIC_API_KEY="sk-ant-..."
-
-# 4. Run the app
+### 3. Run Application
+```bash
 streamlit run app.py
 ```
+Open your browser and navigate to `http://localhost:8501`.
 
-The app opens at `http://localhost:8501`.
+---
 
-## ☁️ Deploying (for live demo link)
-
-1. Push this repo to GitHub
-2. Go to [share.streamlit.io](https://share.streamlit.io), connect your GitHub repo, set main file to `app.py`
-3. In **App settings → Secrets**, add:
-   ```toml
-   ANTHROPIC_API_KEY = "sk-ant-..."
-   ```
-4. Deploy — you get a public URL to submit as your "hosted prototype link"
-
-## 📁 Project Structure
+## 📂 Project Directory Structure
 
 ```
 kisan-mitra/
-├── app.py                     # Streamlit UI, wires router + retriever into 4 pages
-├── agents.py                  # Router agent + 4 specialized agent system prompts
-├── retrieval.py                # TF-IDF RAG retrieval layer
-├── requirements.txt
+├── app.py                      # Main Streamlit Application (Glassmorphism UI, RAG, TTS, Routing)
+├── README.md                   # Project Documentation
 ├── data/
-│   ├── schemes.json           # 12 real Indian government schemes, categorized
-│   └── crop_advisory.json     # 10 crop profiles with common issues + advisory
-├── .streamlit/
-│   └── secrets.toml.example   # Template for API key config
-└── README.md
+│   ├── crop_advisory.json      # Grounded Crop Disease, Irrigation & Fertilizer Database
+│   └── schemes.json           # Grounded Government Schemes & Subsidy Database
+├── screenshots/
+│   ├── chat_advisory.png       # AI Advisory Chat Screenshot
+│   ├── crop_disease.png        # Crop Disease Check Screenshot
+│   ├── weather_advisory.png    # Weather Advisory Screenshot
+│   └── govt_schemes.png        # Government Schemes Screenshot
+└── .streamlit/
+    └── secrets.toml            # Streamlit Configuration & Optional Secret Keys
 ```
-
-## 🌱 Why This Matters (Impact)
-
-- **Accessibility**: works in Hindi, English, or Hinglish — no need to know technical terms
-- **Grounded, not hallucinated**: scheme eligibility and application steps come from a real curated database, not model guesswork
-- **Low barrier**: no app install, works in any browser; disease check needs only a phone camera
-- **Extensible**: `data/` files can be expanded to cover more schemes, crops, and eventually more languages (Bhojpuri, Marathi, Tamil, etc.) or connected to live government APIs
-
-## 🔮 Future Roadmap
-
-- WhatsApp bot interface (most farmers already use WhatsApp)
-- Voice input/output for low-literacy users
-- SMS fallback for no-internet areas
-- Regional language expansion beyond Hindi/English
-- Integration with live mandi (market) price APIs and real government scheme portals
-
-## 🎥 Demo Video
-
-_Add your demo video link here before submission._
-
-## 👥 Team
-
-_Add team member names here._
 
 ---
 
-*Submitted for OOSC 4.0 Hackathon Phase 1 — Online Prototype Submission (deadline: 23 Aug 2026, 4:00 PM IST)*
+## 🏆 Hackathon Context
+
+- **Event:** OOSC 4.0 Hackathon (Phase 1 Submission)
+- **Organizer:** GDG IIIT Allahabad
+- **Theme:** AI for Public Good / Public Services
+- **Problem Statement 5:** AI-Powered Solutions for Farmers & Agriculture
+
+---
+
+## 🤝 Contact & Credits
+Developed for **OOSC 4.0 Hackathon**. For queries or contributions, please open an issue in this repository.
