@@ -2,7 +2,7 @@
 🌾 Kisan Mitra (किसान मित्र) - AI-Powered Farmer Advisory Assistant
 Built for OOSC 4.0 Hackathon - Problem Statement 5: AI for Public Good
 
-Supercharged UI Edition with Premium Emerald/Gold Dark Glassmorphism Aesthetics
+Supercharged UI Edition with Premium Emerald/Gold Dark Glassmorphism Aesthetics & Smart Multilingual Intent Engine
 """
 
 import streamlit as st
@@ -247,7 +247,7 @@ with st.sidebar:
     
     st.markdown("---")
     st.markdown("<p style='color:#34D399; font-weight:700; margin-bottom:4px;'>🔑 Anthropic Claude API Key</p>", unsafe_allow_html=True)
-    api_key_input = st.text_input("Enter Key", type="password", placeholder="sk-ant-...", help="Optional: Enter Claude API key for live Sonnet AI. If blank, Smart Local AI Mode will respond instantly.")
+    api_key_input = st.text_input("Enter Key", type="password", placeholder="sk-ant-...", help="Optional: Enter Claude API key for live Sonnet AI. If blank, Smart Local AI Engine will respond with grounded intelligence.")
     
     st.markdown("---")
     st.markdown("""
@@ -294,32 +294,88 @@ Rules:
 - Always remain respectful, encouraging, and clear.
 """ + build_context()
 
+# ---------- DYNAMIC MULTILINGUAL INTENT & RAG ENGINE ----------
 def generate_demo_response(user_query):
-    query_lower = user_query.lower()
+    query_lower = user_query.lower().strip()
     
-    # Matching schemes
-    for s in schemes:
-        if any(w in query_lower for w in s['name'].lower().split() if len(w) > 3) or ("pm" in query_lower and "kisan" in query_lower):
-            return f"🏛️ **{s['name']}**\n\n- 💰 **मुख्य लाभ (Benefit):** {s['benefit']}\n- 📋 **पात्रता (Eligibility):** {s['eligibility']}\n- 📝 **आवेदन कैसे करें (How to Apply):** {s['how_to_apply']}\n\n💡 **टिप:** नजदीकी CSC (जन सेवा केंद्र) पर आधार कार्ड, बैंक पासबुक और खतौनी/ज़मीन के कागज़ साथ ले जाएं।"
-    
-    # Matching crop advisories
-    for c in crops:
-        if c['crop'].lower() in query_lower or ("गेहूं" in user_query and c['crop'] == "Wheat") or ("धान" in user_query and c['crop'] == "Rice (Paddy)"):
-            return f"🌾 **{c['crop']} फसल सलाह ({c['season']})**\n\n- ⚠️ **सामान्य रोग व समस्याएं:** {', '.join(c['common_issues'])}\n- 💡 **विशेष सलाह:** {c['advisory']}\n\n📌 **उर्वरक प्रबंधन:** सही समय पर यूरिया/NPK की संतुलित खुराक दें।"
-    
-    if "रतुआ" in user_query or "rust" in query_lower:
-        return "🌾 **गेहूं पीला रतुआ (Yellow Rust) का सम्पूर्ण समाधान:**\n\n1. 🔍 **लक्षण:** पत्तियों की ऊपरी सतह पर पीले रंग की पट्टियां या पाउडर नुमा धब्बे।\n2. 🧪 **रासायनिक उपचार:** Propiconazole 25% EC @ 1 ml/litre (200 ml प्रति एकड़) पानी में मिलाकर छिड़काव करें।\n3. 🌿 **जैविक उपचार:** नीम तेल 1500 ppm @ 5ml/litre पानी में मिलाकर शुरुआती अवस्था में छिड़कें।\n4. 💧 **सिंचाई:** खेत में नमी बनाए रखें, अति-सिंचाई न करें।"
+    # 1. Greetings & Meta Conversational Queries
+    if any(w in query_lower for w in ["hi", "hello", "namaste", "नमस्ते", "kaise ho", "kya hal"]):
+        return "🌾 **नमस्ते किसान भाई!**\n\nमैं आपका **किसान मित्र** हूँ। मैं फसल रोग, सिंचाई, खाद, मौसम और सरकारी योजनाओं (जैसे PM-KISAN, PMFBY) की सतेक जानकारी देता हूँ। आप अपनी फसल या समस्या के बारे में कोई भी सवाल पूछ सकते हैं!"
 
-    if "pink bollworm" in query_lower or "सूंडी" in user_query:
-        return "🌾 **कपास (Cotton) Pink Bollworm सुरक्षा उपाय:**\n\n1. 🎯 **मॉनिटरिंग:** खेत में प्रति एकड़ 4-5 Pheromone Traps (फेरोमोन ट्रैप) लगाएं।\n2. 🌿 **जैविक नियंत्रण:** नीम आधारित कीटनाशक (Neem oil 1500 ppm @ 5ml/L) का 10 दिनों के अंतराल पर छिड़काव करें।\n3. 🧪 **रासायनिक नियंत्रण:** अधिक प्रकोप होने पर Profenofos 50% EC @ 2ml/L पानी का प्रयोग करें।"
+    if any(w in query_lower for w in ["maine kya kaha", "mera sawal", "kya bola maine"]):
+        history = st.session_state.get("messages", [])
+        last_user_msgs = [m["content"] for m in history if m["role"] == "user"]
+        prev_q = last_user_msgs[-2] if len(last_user_msgs) >= 2 else user_query
+        return f"🌾 **आपने पूछा था:** *\"{prev_q}\"*\n\nक्या आप इसके बारे में कुछ और विस्तार से जानना चाहते हैं (जैसे फसल का रोग, खाद की मात्रा या सिंचाई समय)?"
 
-    return f"🌾 **किसान मित्र कृषि सलाह (Kisan Mitra Response)**\n\nनमस्ते किसान भाई! आपके सवाल (*\"{user_query}\"*) के लिए समाधान:\n\n- 🌱 **फसल प्रबंधन:** अपनी फसल में कीटों और जलभराव का नियमित निरीक्षण करें। सही समय पर संतुलित उर्वरक दें।\n- 🏛️ **सरकारी मदद:** यदि आप वित्तीय सहायता चाहते हैं, तो **PM-KISAN** योजना के तहत ₹6,000 प्रति वर्ष 3 किश्तों में सीधे बैंक खाते में पा सकते हैं।\n- 🧪 **रोग उपचार:** किसी भी फंगल बीमारी के शुरुआती लक्षण दिखने पर नीम तेल या उचित कवकनाशी (Fungicide) का छिड़काव करें।"
+    if any(w in query_lower for w in ["kya kar sakte ho", "help", "madad", "क्या करते हो", "feature"]):
+        return "🌾 **किसान मित्र आपकी इन 4 मुख्य तरीकों से मदद करता है:**\n\n1. 💬 **फसल सलाह:** गेहूं, धान, कपास, टमाटर, गन्ने में खाद, बीज और रोग का समाधान।\n2. 📸 **रोग पहचान:** पत्ती/पौधे की फोटो अपलोड करके बीमारी की AI जांच।\n3. 🌦️ **मौसम सलाह:** 5-दिन का लाइव मौसम और सिंचाई का सही समय।\n4. 🏛️ **सरकारी योजनाएं:** PM-KISAN, फसल बीमा और KCC के लिए पात्रता व आवेदन।"
+
+    # 2. Comprehensive Multilingual Crop Keywords (Hinglish + Hindi + English)
+    crop_keywords = {
+        "Wheat": ["wheat", "gehu", "gehun", "गेहूं", "गेहुं", "गेहूँ"],
+        "Rice (Paddy)": ["rice", "paddy", "dhan", "धान", "chawal", "चावल"],
+        "Cotton": ["cotton", "kapas", "कपास"],
+        "Tomato": ["tomato", "tamatar", "टमाटर"],
+        "Sugarcane": ["sugarcane", "ganna", "गन्ना"]
+    }
+    
+    matched_crop = None
+    for crop_name, keywords in crop_keywords.items():
+        if any(k in query_lower for k in keywords):
+            matched_crop = crop_name
+            break
+            
+    if matched_crop:
+        for c in crops:
+            if c['crop'] == matched_crop:
+                return (
+                    f"🌾 **{c['crop']} ({c['season']}) फसल की मुख्य जानकारी व सलाह:**\n\n"
+                    f"• ⚠️ **सामान्य बीमारियाँ व कीट:** {', '.join(c['common_issues'])}\n"
+                    f"• 💡 **कृषि विशेषज्ञ सलाह:** {c['advisory']}\n"
+                    f"• 🧪 **उपचार निर्देश:** बीमारी के शुरुआती लक्षण (जैसे पत्ती पीली पड़ना या धब्बे) दिखने पर नीम तेल (5ml/L) या अनुशंसित फफूंदनाशक का छिड़काव करें।\n"
+                    f"• 💧 **सिंचाई प्रबंधन:** बुवाई के 21वें दिन (CRI स्टेज) और दाना भरते समय खेत में नमी जरूर बनाए रखें।"
+                )
+
+    # 3. Government Schemes Search Match
+    if any(w in query_lower for w in ["pm-kisan", "pm kisan", "kisan nidhi", "6000", "samman nidhi"]):
+        for s in schemes:
+            if "PM-KISAN" in s['name']:
+                return f"🏛️ **{s['name']}**\n\n- 💰 **मुख्य लाभ:** {s['benefit']}\n- 📋 **पात्रता:** {s['eligibility']}\n- 📝 **आवेदन कैसे करें:** {s['how_to_apply']}\n\n💡 **जरूरी कागजात:** आधार कार्ड, बैंक पासबुक और खतौनी (ज़मीन के कागज़) अपने नजदीकी CSC सेंटर ले जाएं।"
+
+    if any(w in query_lower for w in ["fasal bima", "pmfby", "bima", "insurance", "बीमा"]):
+        for s in schemes:
+            if "PMFBY" in s['name']:
+                return f"🏛️ **{s['name']}**\n\n- 💰 **मुख्य लाभ:** {s['benefit']}\n- 📋 **पात्रता:** {s['eligibility']}\n- 📝 **आवेदन कैसे करें:** {s['how_to_apply']}"
+
+    if any(w in query_lower for w in ["kcc", "kisan credit", "loan", "karja", "कर्ज", "ऋण"]):
+        for s in schemes:
+            if "KCC" in s['name']:
+                return f"🏛️ **{s['name']}**\n\n- 💰 **मुख्य लाभ:** {s['benefit']}\n- 📋 **पात्रता:** {s['eligibility']}\n- 📝 **आवेदन कैसे करें:** {s['how_to_apply']}"
+
+    # 4. Disease & Fertilizer Specific Match
+    if any(w in query_lower for w in ["rust", "ratua", "रतुआ", "peela", "yellow"]):
+        return "🌾 **गेहूं पीला रतुआ (Yellow Rust) का सटीक समाधान:**\n\n1. 🔍 **लक्षण:** पत्तियों पर पीले रंग का पाउडर/धारियां दिखाई देना।\n2. 🧪 **रासायनिक छिड़काव:** Propiconazole 25% EC @ 1ml/L (200 ml प्रति एकड़) पानी में मिलाकर छिड़कें।\n3. 🌿 **जैविक सुरक्षा:** नीम तेल 1500 ppm @ 5ml/L पानी में मिलाकर स्प्रे करें।"
+
+    if any(w in query_lower for w in ["bollworm", "sundi", "सूंडी", "keeda", "kida"]):
+        return "🌾 **कपास Pink Bollworm सुरक्षा:**\n\n1. 🎯 **ट्रैप:** प्रति एकड़ 4-5 Pheromone Traps लगाएं।\n2. 🧪 **छिड़काव:** Neem oil (1500 ppm @ 5ml/L) या Profenofos 50% EC का उपयोग करें।"
+
+    if any(w in query_lower for w in ["khad", "fertilizer", "urea", "npk", "खाद", "यूरिया"]):
+        return "🌾 **संतुलित उर्वरक एवं खाद प्रबंधन:**\n\n• बुवाई के समय DAP या NPK (12:32:16) की अनुशंसित खुराक दें।\n• पहली सिंचाई (21 दिन) के बाद यूरिया (35-40 kg/एकड़) का टॉप ड्रेसिंग शाम के समय करें।"
+
+    # 5. Dynamic Fallback tailored to prompt context
+    return (
+        f"🌾 **किसान मित्र सलाह (Kisan Mitra Consultation):**\n\n"
+        f"नमस्ते किसान भाई! आपके सवाल (*\"{user_query}\"*) के संबंध में:\n\n"
+        f"• **सलाह:** यदि आपका सवाल किसी विशेष फसल से जुड़ा है (जैसे गेहूं, धान, कपास, टमाटर या गन्ना), तो कृपया फसल का नाम लिखें ताकि हम आपको रोग, खाद व सिंचाई की सटीक जानकारी दे सकें।\n"
+        f"• **सरकारी योजना:** यदि आप वित्तीय मदद या सब्सिडी चाहते हैं, तो आप **PM-KISAN** (₹6000/वर्ष), **PMFBY** (फसल बीमा) या **KCC** योजना का लाभ उठा सकते हैं।\n"
+        f"• **त्वरित प्रश्न:** आप ऊपर दिए गए सुझाव बटनों पर क्लिक करके भी सवाल पूछ सकते हैं!"
+    )
 
 # Web speech text-to-speech component helper
 def render_audio_player(text_to_speak):
     cleaned_text = text_to_speak.replace("*", "").replace("#", "").replace("\n", " ")
     encoded_text = urllib.parse.quote(cleaned_text[:300])
-    # Google Translate TTS endpoint
     tts_url = f"https://translate.google.com/translate_tts?ie=UTF-8&q={encoded_text}&tl=hi&client=tw-ob"
     st.components.v1.html(f"""
         <div style="margin-top: 8px;">
@@ -344,7 +400,7 @@ st.markdown("""
         </div>
         <div style="display: flex; gap: 8px;">
             <span class="badge-emerald">✨ Version 2.0 Pro</span>
-            <span class="badge-gold">⚡ Grounded AI Engine</span>
+            <span class="badge-gold">⚡ Grounded Multilingual Engine</span>
         </div>
     </div>
 </div>
@@ -354,7 +410,7 @@ if not client:
     st.markdown("""
     <div style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); padding: 12px 18px; border-radius: 14px; margin-bottom: 20px; color: #FBBF24; display: flex; align-items: center; gap: 10px;">
         <span style="font-size: 1.3rem;">💡</span>
-        <div><b>Smart Offline Knowledge Engine Active:</b> Local grounded dataset active. (Add your Anthropic Claude API key in sidebar for live Claude 3.5 Sonnet response).</div>
+        <div><b>Smart Multilingual Knowledge Engine Active:</b> Local grounded dataset active. (Add your Anthropic Claude API key in sidebar for live Claude 3.5 Sonnet response).</div>
     </div>
     """, unsafe_allow_html=True)
 
