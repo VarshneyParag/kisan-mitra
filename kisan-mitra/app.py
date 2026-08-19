@@ -2,7 +2,7 @@
 🌾 Kisan Mitra (किसान मित्र) - AI-Powered Farmer Advisory Assistant
 Built for OOSC 4.0 Hackathon - Problem Statement 5: AI for Public Good
 
-Supercharged UI Edition with Premium Emerald/Gold Dark Glassmorphism Aesthetics & Smart Multilingual Intent Engine
+Ultimate Version: High-Octane Glassmorphism UI, Click Ripple Animations, Native Web Speech Audio, & Exhaustive Multilingual Knowledge Engine
 """
 
 import streamlit as st
@@ -27,177 +27,260 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# ---------- INJECT HIGH-END CUSTOM CSS ----------
-CUSTOM_CSS = """
+# ---------- INJECT ADVANCED STYLING & CLICK ANIMATIONS ----------
+CUSTOM_CSS_AND_JS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Hind:wght@400;600;700&display=swap');
 
-/* Base reset & typography */
+/* Base Reset */
 html, body, [class*="css"] {
     font-family: 'Plus Jakarta Sans', 'Hind', sans-serif !important;
 }
 
-/* Background gradient */
+/* Dynamic Radial Background */
 .stApp {
-    background: radial-gradient(circle at 50% -20%, #1A3A2A 0%, #0D1F16 45%, #060D09 100%) !important;
+    background: radial-gradient(circle at 50% 0%, #173827 0%, #0B1D14 40%, #050B08 100%) !important;
     color: #ECFDF5 !important;
+    overflow-x: hidden;
 }
 
-/* Hide default streamlit headers & footers for custom look */
+/* Hide Default Headers */
 #MainMenu {visibility: hidden;}
 footer {visibility: hidden;}
 header[data-testid="stHeader"] {background: transparent !important;}
 
-/* Custom Glass Container */
+/* Ripple Click Animation */
+.click-ripple {
+    position: fixed;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.7) 0%, rgba(245, 158, 11, 0.4) 60%, rgba(0,0,0,0) 100%);
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0);
+    animation: rippleEffect 0.6s ease-out forwards;
+    z-index: 999999;
+}
+
+@keyframes rippleEffect {
+    0% { width: 0px; height: 0px; opacity: 0.9; }
+    100% { width: 180px; height: 180px; opacity: 0; }
+}
+
+/* Glassmorphism & Polymorphic Depth Cards */
 .glass-card {
-    background: rgba(18, 38, 27, 0.65) !important;
-    backdrop-filter: blur(16px) !important;
-    -webkit-backdrop-filter: blur(16px) !important;
+    background: rgba(16, 36, 26, 0.75) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
     border: 1px solid rgba(52, 211, 153, 0.25) !important;
-    border-radius: 18px !important;
+    border-radius: 20px !important;
     padding: 24px !important;
-    margin-bottom: 20px !important;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
-    transition: transform 0.2s ease, border-color 0.2s ease !important;
+    margin-bottom: 22px !important;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.15) !important;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
 }
 
 .glass-card:hover {
-    border-color: rgba(52, 211, 153, 0.45) !important;
+    border-color: rgba(52, 211, 153, 0.55) !important;
+    box-shadow: 0 16px 48px rgba(16, 185, 129, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.25) !important;
+    transform: translateY(-3px) !important;
 }
 
-/* Sidebar styling */
+/* Sidebar Custom Styling */
 section[data-testid="stSidebar"] {
-    background: rgba(10, 24, 17, 0.85) !important;
-    backdrop-filter: blur(20px) !important;
-    border-right: 1px solid rgba(52, 211, 153, 0.2) !important;
+    background: rgba(8, 20, 14, 0.9) !important;
+    backdrop-filter: blur(24px) !important;
+    border-right: 1px solid rgba(52, 211, 153, 0.25) !important;
 }
 
 section[data-testid="stSidebar"] .stRadio label {
-    background: rgba(20, 45, 32, 0.5) !important;
-    border: 1px solid rgba(52, 211, 153, 0.15) !important;
-    border-radius: 12px !important;
-    padding: 10px 14px !important;
-    margin-bottom: 8px !important;
+    background: rgba(18, 42, 30, 0.6) !important;
+    border: 1px solid rgba(52, 211, 153, 0.2) !important;
+    border-radius: 14px !important;
+    padding: 12px 16px !important;
+    margin-bottom: 10px !important;
     color: #A7F3D0 !important;
-    font-weight: 600 !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2) !important;
     transition: all 0.25s ease !important;
 }
 
 section[data-testid="stSidebar"] .stRadio label:hover {
-    background: rgba(16, 185, 129, 0.25) !important;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.3) 0%, rgba(5, 150, 105, 0.2) 100%) !important;
     border-color: #10B981 !important;
-    transform: translateX(4px) !important;
+    transform: translateX(6px) scale(1.02) !important;
 }
 
-/* Header hero glow */
+/* Hero Gradient Title */
 .hero-title {
-    font-size: 2.6rem !important;
+    font-size: 2.8rem !important;
     font-weight: 800 !important;
-    background: linear-gradient(135deg, #FEF08A 0%, #34D399 50%, #10B981 100%) !important;
+    background: linear-gradient(135deg, #FEF08A 0%, #34D399 40%, #10B981 70%, #F59E0B 100%) !important;
+    background-size: 200% auto !important;
     -webkit-background-clip: text !important;
     -webkit-text-fill-color: transparent !important;
-    margin-bottom: 0px !important;
+    animation: gradientShift 6s ease infinite !important;
+    margin-bottom: 4px !important;
     letter-spacing: -0.5px !important;
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
 }
 
 .hero-subtitle {
     color: #9CA3AF !important;
-    font-size: 1.1rem !important;
+    font-size: 1.15rem !important;
     font-weight: 400 !important;
-    margin-bottom: 20px !important;
 }
 
-/* Custom badges */
+/* Glowing Floating Badges */
 .badge-emerald {
-    background: rgba(16, 185, 129, 0.18) !important;
+    background: rgba(16, 185, 129, 0.2) !important;
     color: #34D399 !important;
-    border: 1px solid rgba(52, 211, 153, 0.35) !important;
-    padding: 4px 12px !important;
+    border: 1px solid rgba(52, 211, 153, 0.4) !important;
+    padding: 6px 14px !important;
     border-radius: 20px !important;
-    font-size: 0.82rem !important;
-    font-weight: 600 !important;
+    font-size: 0.85rem !important;
+    font-weight: 700 !important;
     display: inline-block !important;
+    animation: pulseBadge 2.5s infinite ease-in-out !important;
 }
 
 .badge-gold {
-    background: rgba(245, 158, 11, 0.18) !important;
+    background: rgba(245, 158, 11, 0.2) !important;
     color: #FBBF24 !important;
-    border: 1px solid rgba(245, 158, 11, 0.35) !important;
-    padding: 4px 12px !important;
+    border: 1px solid rgba(245, 158, 11, 0.4) !important;
+    padding: 6px 14px !important;
     border-radius: 20px !important;
-    font-size: 0.82rem !important;
-    font-weight: 600 !important;
+    font-size: 0.85rem !important;
+    font-weight: 700 !important;
     display: inline-block !important;
 }
 
-/* Custom Buttons */
+@keyframes pulseBadge {
+    0%, 100% { box-shadow: 0 0 10px rgba(52, 211, 153, 0.2); }
+    50% { box-shadow: 0 0 20px rgba(52, 211, 153, 0.5); }
+}
+
+/* Animated Buttons */
 .stButton>button {
     background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
     color: #FFFFFF !important;
     font-weight: 700 !important;
-    border-radius: 12px !important;
+    border-radius: 14px !important;
     border: none !important;
-    padding: 10px 24px !important;
-    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
-    transition: all 0.25s ease !important;
+    padding: 12px 26px !important;
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35) !important;
+    transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
 }
 
 .stButton>button:hover {
-    transform: translateY(-2px) !important;
-    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.55) !important;
+    transform: translateY(-3px) scale(1.02) !important;
+    box-shadow: 0 10px 28px rgba(16, 185, 129, 0.6) !important;
     background: linear-gradient(135deg, #34D399 0%, #10B981 100%) !important;
 }
 
-/* Metric card styling */
+.stButton>button:active {
+    transform: translateY(1px) scale(0.98) !important;
+}
+
+/* Metric Cards */
 div[data-testid="stMetric"] {
-    background: rgba(16, 35, 25, 0.7) !important;
-    border: 1px solid rgba(52, 211, 153, 0.2) !important;
-    border-radius: 14px !important;
-    padding: 14px !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+    background: rgba(14, 32, 23, 0.8) !important;
+    border: 1px solid rgba(52, 211, 153, 0.25) !important;
+    border-radius: 16px !important;
+    padding: 16px !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3) !important;
+    transition: all 0.3s ease !important;
+}
+
+div[data-testid="stMetric"]:hover {
+    border-color: #FBBF24 !important;
+    transform: translateY(-2px) !important;
 }
 
 div[data-testid="stMetricValue"] {
     color: #FBBF24 !important;
-    font-weight: 700 !important;
-    font-size: 1.4rem !important;
+    font-weight: 800 !important;
+    font-size: 1.5rem !important;
 }
 
 div[data-testid="stMetricLabel"] {
     color: #A7F3D0 !important;
-    font-weight: 600 !important;
+    font-weight: 700 !important;
 }
 
 /* Chat Message Styling */
 .chat-bubble-user {
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(5, 150, 105, 0.15) 100%) !important;
-    border: 1px solid rgba(52, 211, 153, 0.3) !important;
-    border-radius: 16px 16px 4px 16px !important;
-    padding: 14px 18px !important;
-    margin: 10px 0 !important;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.3) 0%, rgba(5, 150, 105, 0.2) 100%) !important;
+    border: 1px solid rgba(52, 211, 153, 0.4) !important;
+    border-radius: 18px 18px 4px 18px !important;
+    padding: 16px 22px !important;
+    margin: 12px 0 !important;
     color: #ECFDF5 !important;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2) !important;
+    animation: slideInRight 0.3s ease-out !important;
 }
 
 .chat-bubble-ai {
-    background: rgba(15, 30, 22, 0.75) !important;
-    border: 1px solid rgba(245, 158, 11, 0.25) !important;
-    border-radius: 16px 16px 16px 4px !important;
-    padding: 16px 20px !important;
-    margin: 10px 0 !important;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+    background: rgba(14, 28, 20, 0.85) !important;
+    border: 1px solid rgba(245, 158, 11, 0.35) !important;
+    border-radius: 18px 18px 18px 4px !important;
+    padding: 18px 24px !important;
+    margin: 12px 0 !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
+    animation: slideInLeft 0.3s ease-out !important;
 }
 
-/* Expander custom styling */
-.streamlit-expanderHeader {
-    background: rgba(20, 45, 32, 0.6) !important;
-    border-radius: 10px !important;
-    color: #34D399 !important;
-    font-weight: 600 !important;
+@keyframes slideInRight {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* Custom Speech Button */
+.tts-speech-btn {
+    background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    padding: 10px 20px !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    font-size: 0.92rem !important;
+    cursor: pointer !important;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4) !important;
+    transition: all 0.25s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin-top: 10px !important;
+}
+
+.tts-speech-btn:hover {
+    transform: translateY(-2px) scale(1.03) !important;
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.6) !important;
 }
 </style>
+
+<script>
+// Attach Global Click Ripple Animation
+document.addEventListener('click', function(e) {
+    const ripple = document.createElement('div');
+    ripple.className = 'click-ripple';
+    ripple.style.left = e.clientX + 'px';
+    ripple.style.top = e.clientY + 'px';
+    document.body.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 600);
+});
+</script>
 """
 
-st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+st.markdown(CUSTOM_CSS_AND_JS, unsafe_allow_html=True)
 
 CLAUDE_MODEL = "claude-3-5-sonnet-20241022"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -225,9 +308,9 @@ schemes, crops = load_data()
 with st.sidebar:
     st.markdown("""
     <div style="text-align: center; padding: 10px 0;">
-        <span style="font-size: 3.2rem;">🌾</span>
-        <h2 style="color: #34D399; font-weight: 800; margin: 4px 0 0 0;">Kisan Mitra</h2>
-        <p style="color: #FBBF24; font-weight: 600; font-size: 0.9rem; margin: 0;">किसान मित्र — AI कृषि सहायक</p>
+        <span style="font-size: 3.5rem; filter: drop-shadow(0 0 12px rgba(52,211,153,0.5));">🌾</span>
+        <h2 style="color: #34D399; font-weight: 800; margin: 6px 0 0 0; letter-spacing: -0.5px;">Kisan Mitra</h2>
+        <p style="color: #FBBF24; font-weight: 600; font-size: 0.92rem; margin: 0;">किसान मित्र — AI कृषि सहायक</p>
     </div>
     """, unsafe_allow_html=True)
     
@@ -247,14 +330,14 @@ with st.sidebar:
     
     st.markdown("---")
     st.markdown("<p style='color:#34D399; font-weight:700; margin-bottom:4px;'>🔑 Anthropic Claude API Key</p>", unsafe_allow_html=True)
-    api_key_input = st.text_input("Enter Key", type="password", placeholder="sk-ant-...", help="Optional: Enter Claude API key for live Sonnet AI. If blank, Smart Local AI Engine will respond with grounded intelligence.")
+    api_key_input = st.text_input("Enter Key", type="password", placeholder="sk-ant-...", help="Optional: Enter Claude API key for live Sonnet AI. If blank, Smart Local Multilingual Engine will respond instantly.")
     
     st.markdown("---")
     st.markdown("""
-    <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(52, 211, 153, 0.3); padding: 12px; border-radius: 12px; font-size: 0.78rem; color: #A7F3D0;">
+    <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); padding: 14px; border-radius: 14px; font-size: 0.8rem; color: #A7F3D0; box-shadow: 0 4px 14px rgba(0,0,0,0.2);">
         🏆 <b>OOSC 4.0 Hackathon Project</b><br>
         Problem Statement 5: AI for Public Good<br>
-        <span style="color: #FBBF24;">GDG IIIT Allahabad</span>
+        <span style="color: #FBBF24; font-weight: 700;">GDG IIIT Allahabad</span>
     </div>
     """, unsafe_allow_html=True)
 
@@ -294,97 +377,175 @@ Rules:
 - Always remain respectful, encouraging, and clear.
 """ + build_context()
 
-# ---------- DYNAMIC MULTILINGUAL INTENT & RAG ENGINE ----------
+# ---------- EXHAUSTIVE MULTILINGUAL INTENT & RAG KNOWLEDGE ENGINE ----------
 def generate_demo_response(user_query):
     query_lower = user_query.lower().strip()
     
-    # 1. Greetings & Meta Conversational Queries
-    if any(w in query_lower for w in ["hi", "hello", "namaste", "नमस्ते", "kaise ho", "kya hal"]):
-        return "🌾 **नमस्ते किसान भाई!**\n\nमैं आपका **किसान मित्र** हूँ। मैं फसल रोग, सिंचाई, खाद, मौसम और सरकारी योजनाओं (जैसे PM-KISAN, PMFBY) की सतेक जानकारी देता हूँ। आप अपनी फसल या समस्या के बारे में कोई भी सवाल पूछ सकते हैं!"
+    # 1. GREETINGS & CONVERSATIONAL META INTENTS
+    if any(w in query_lower for w in ["hi", "hello", "namaste", "नमस्ते", "kaise ho", "kya hal", "राम राम", "pranam"]):
+        return "🌾 **नमस्ते किसान भाई!**\n\nमैं आपका **किसान मित्र** हूँ। मैं फसल रोग, सिंचाई, खाद (यूरिया/NPK), कीट नियंत्रण, मौसम और सरकारी योजनाओं (जैसे PM-KISAN, PMFBY, KCC) की सटीक जानकारी देता हूँ। आप अपनी फसल या समस्या के बारे में कोई भी सवाल पूछ सकते हैं!"
 
-    if any(w in query_lower for w in ["maine kya kaha", "mera sawal", "kya bola maine"]):
+    if any(w in query_lower for w in ["maine kya kaha", "mera sawal", "kya bola maine", "pichla sawal"]):
         history = st.session_state.get("messages", [])
         last_user_msgs = [m["content"] for m in history if m["role"] == "user"]
         prev_q = last_user_msgs[-2] if len(last_user_msgs) >= 2 else user_query
-        return f"🌾 **आपने पूछा था:** *\"{prev_q}\"*\n\nक्या आप इसके बारे में कुछ और विस्तार से जानना चाहते हैं (जैसे फसल का रोग, खाद की मात्रा या सिंचाई समय)?"
+        return f"🌾 **आपने पूछा था:** *\"{prev_q}\"*\n\nक्या आप इसके बारे में कुछ और विस्तार से जानना चाहते हैं (जैसे फसल का रोग, खाद की मात्रा, सिंचाई समय या सरकारी सब्सिडी)?"
 
-    if any(w in query_lower for w in ["kya kar sakte ho", "help", "madad", "क्या करते हो", "feature"]):
-        return "🌾 **किसान मित्र आपकी इन 4 मुख्य तरीकों से मदद करता है:**\n\n1. 💬 **फसल सलाह:** गेहूं, धान, कपास, टमाटर, गन्ने में खाद, बीज और रोग का समाधान।\n2. 📸 **रोग पहचान:** पत्ती/पौधे की फोटो अपलोड करके बीमारी की AI जांच।\n3. 🌦️ **मौसम सलाह:** 5-दिन का लाइव मौसम और सिंचाई का सही समय।\n4. 🏛️ **सरकारी योजनाएं:** PM-KISAN, फसल बीमा और KCC के लिए पात्रता व आवेदन।"
+    if any(w in query_lower for w in ["kya kar sakte ho", "help", "madad", "क्या करते हो", "feature", "kaam kya hai"]):
+        return "🌾 **किसान मित्र आपकी इन 4 मुख्य तरीकों से मदद करता है:**\n\n1. 💬 **फसल एडवाइजरी:** गेहूं, धान, कपास, टमाटर, गन्ने, आलू, सरसों में खाद, बीज व रोग का समाधान।\n2. 📸 **रोग पहचान:** पत्ती/पौधे की फोटो अपलोड करके बीमारी व दवा की AI जांच।\n3. 🌦️ **मौसम सलाह:** 5-दिन का लाइव मौसम पूर्वानुमान और सिंचाई का सही समय।\n4. 🏛️ **सरकारी योजनाएं:** PM-KISAN (₹6000), फसल बीमा और KCC कर्ज के लिए पात्रता व आवेदन।"
 
-    # 2. Comprehensive Multilingual Crop Keywords (Hinglish + Hindi + English)
-    crop_keywords = {
-        "Wheat": ["wheat", "gehu", "gehun", "गेहूं", "गेहुं", "गेहूँ"],
-        "Rice (Paddy)": ["rice", "paddy", "dhan", "धान", "chawal", "चावल"],
-        "Cotton": ["cotton", "kapas", "कपास"],
-        "Tomato": ["tomato", "tamatar", "टमाटर"],
-        "Sugarcane": ["sugarcane", "ganna", "गन्ना"]
+    # 2. EXHAUSTIVE CROP MAPPING (Hinglish + Hindi + Synonyms)
+    crop_intents = {
+        "Wheat": {
+            "keywords": ["wheat", "gehu", "gehun", "गेहूं", "गेहुं", "गेहूँ"],
+            "title": "गेहूं (Wheat) - Rabi Season",
+            "issues": "पीला रतुआ (Yellow Rust), माहूं/चेपा (Aphids), दीमक (Termite)",
+            "advisory": "बुवाई 1-15 नवंबर के बीच करें। क्राउन रूट (21 दिन) और दाना भरने की अवस्था पर हल्की सिंचाई ज़रूर करें। पीला रतुआ दिखे तो Propiconazole 25% EC @ 1ml/L छिड़कें।"
+        },
+        "Rice (Paddy)": {
+            "keywords": ["rice", "paddy", "dhan", "धान", "chawal", "चावल"],
+            "title": "धान/चावल (Rice/Paddy) - Kharif Season",
+            "issues": "ब्लास्ट रोग (Blast), भूरा माहूं (BPH), तना छेदक (Stem Borer)",
+            "advisory": "पौध रोपाई के समय 2-5cm पानी रखें। ब्लास्ट रोग के लिए Tricyclazole 75% WP @ 0.6g/L पानी में मिलाकर छिड़कें। यूरिया की अत्यधिक मात्रा से बचें।"
+        },
+        "Cotton": {
+            "keywords": ["cotton", "kapas", "कपास", "ruba"],
+            "title": "कपास (Cotton) - Kharif Season",
+            "issues": "गुलाबी सूंडी (Pink Bollworm), सफेद मक्खी (Whitefly), पत्ती मोड़क वायरस",
+            "advisory": "प्रति एकड़ 4-5 Pheromone Traps लगाएं। सफेद मक्खी नियंत्रण के लिए नीम तेल (1500 ppm @ 5ml/L) या Profenofos 50% EC का प्रयोग करें।"
+        },
+        "Tomato": {
+            "keywords": ["tomato", "tamatar", "टमाटर"],
+            "title": "टमाटर (Tomato) - Year Round",
+            "issues": "अगेती झुलसा (Early Blight), फल छेदक (Fruit Borer), पत्तियों का पीलापन",
+            "advisory": "अगेती झुलसा के लिए Copper Oxychloride @ 3g/L छिड़कें। फल छेदक हेतु फेरोमोन ट्रैप लगाएं और सिंचाई में निरंतरता रखें।"
+        },
+        "Sugarcane": {
+            "keywords": ["sugarcane", "ganna", "गन्ना"],
+            "title": "गन्ना (Sugarcane) - Spring/Autumn",
+            "issues": "रेड रॉट (Red Rot), कंसुआ/कीट, जलभराव",
+            "advisory": "रेड रॉट से प्रभावित पौधों को उखाड़कर जला दें। खेत में 24 घंटे से अधिक पानी न भरने दें और ट्राइकोग्राम कार्ड का उपयोग करें।"
+        },
+        "Potato": {
+            "keywords": ["potato", "aloo", "आलू"],
+            "title": "आलू (Potato) - Rabi Season",
+            "issues": "पछेती झुलसा (Late Blight), पत्ती मरोड़क",
+            "advisory": "पछेती झुलसा से बचाव हेतु Mancozeb 75% WP @ 2g/L पानी में मिलाकर छिड़कें। कंद बनते समय मिट्टी चढ़ाएं।"
+        },
+        "Mustard": {
+            "keywords": ["mustard", "sarson", "सरसों"],
+            "title": "सरसों (Mustard) - Rabi Season",
+            "issues": "चेपा/माहूं (Aphids), सफेद रोली",
+            "advisory": "माहूं का प्रकोप होने पर Imidacloprid 17.8% SL @ 0.5ml/L पानी का छिड़काव शाम के समय करें।"
+        },
+        "Maize": {
+            "keywords": ["maize", "corn", "makka", "bhutta", "मक्का"],
+            "title": "मक्का (Maize) - Kharif/Rabi",
+            "issues": "फॉल आर्मीवॉर्म (Fall Armyworm), तना मक्खी",
+            "advisory": "फॉल आर्मीवॉर्म नियंत्रण हेतु Emamectin Benzoate 5% SG @ 0.4g/L पानी में मिलाकर पौधे की पोंगले (फनल) में छिड़कें।"
+        }
     }
     
-    matched_crop = None
-    for crop_name, keywords in crop_keywords.items():
-        if any(k in query_lower for k in keywords):
-            matched_crop = crop_name
-            break
-            
-    if matched_crop:
-        for c in crops:
-            if c['crop'] == matched_crop:
-                return (
-                    f"🌾 **{c['crop']} ({c['season']}) फसल की मुख्य जानकारी व सलाह:**\n\n"
-                    f"• ⚠️ **सामान्य बीमारियाँ व कीट:** {', '.join(c['common_issues'])}\n"
-                    f"• 💡 **कृषि विशेषज्ञ सलाह:** {c['advisory']}\n"
-                    f"• 🧪 **उपचार निर्देश:** बीमारी के शुरुआती लक्षण (जैसे पत्ती पीली पड़ना या धब्बे) दिखने पर नीम तेल (5ml/L) या अनुशंसित फफूंदनाशक का छिड़काव करें।\n"
-                    f"• 💧 **सिंचाई प्रबंधन:** बुवाई के 21वें दिन (CRI स्टेज) और दाना भरते समय खेत में नमी जरूर बनाए रखें।"
-                )
+    for crop_key, crop_info in crop_intents.items():
+        if any(k in query_lower for k in crop_info["keywords"]):
+            return (
+                f"🌾 **{crop_info['title']} की सम्पूर्ण कृषि सलाह:**\n\n"
+                f"• ⚠️ **मुख्य रोग व कीट:** {crop_info['issues']}\n"
+                f"• 💡 **विशेषज्ञ सलाह:** {crop_info['advisory']}\n"
+                f"• 🧪 **उपचार निर्देश:** बीमारी के शुरुआती लक्षण दिखते ही नीम तेल (5ml/L) या अनुशंसित दवा का छिड़काव करें।\n"
+                f"• 💧 **सिंचाई टिप:** क्रांतिक अवस्थाओं (जैसे किल्ले निकलते या दाना भरते समय) पर संतुलित नमी बनाए रखें।"
+            )
 
-    # 3. Government Schemes Search Match
-    if any(w in query_lower for w in ["pm-kisan", "pm kisan", "kisan nidhi", "6000", "samman nidhi"]):
+    # 3. EXHAUSTIVE SCHEME INTENTS
+    if any(w in query_lower for w in ["pm-kisan", "pm kisan", "kisan nidhi", "6000", "samman nidhi", "kist", "किश्त"]):
         for s in schemes:
             if "PM-KISAN" in s['name']:
-                return f"🏛️ **{s['name']}**\n\n- 💰 **मुख्य लाभ:** {s['benefit']}\n- 📋 **पात्रता:** {s['eligibility']}\n- 📝 **आवेदन कैसे करें:** {s['how_to_apply']}\n\n💡 **जरूरी कागजात:** आधार कार्ड, बैंक पासबुक और खतौनी (ज़मीन के कागज़) अपने नजदीकी CSC सेंटर ले जाएं।"
+                return f"🏛️ **{s['name']}**\n\n- 💰 **मुख्य लाभ:** {s['benefit']}\n- 📋 **पात्रता:** {s['eligibility']}\n- 📝 **आवेदन कैसे करें:** {s['how_to_apply']}\n\n💡 **जरूरी कागजात:** आधार कार्ड, बैंक पासबुक और खतौनी (ज़मीन के कागज़) नजदीकी CSC केंद्र ले जाएं।"
 
-    if any(w in query_lower for w in ["fasal bima", "pmfby", "bima", "insurance", "बीमा"]):
+    if any(w in query_lower for w in ["fasal bima", "pmfby", "bima", "insurance", "बीमा", "nuksan"]):
         for s in schemes:
             if "PMFBY" in s['name']:
                 return f"🏛️ **{s['name']}**\n\n- 💰 **मुख्य लाभ:** {s['benefit']}\n- 📋 **पात्रता:** {s['eligibility']}\n- 📝 **आवेदन कैसे करें:** {s['how_to_apply']}"
 
-    if any(w in query_lower for w in ["kcc", "kisan credit", "loan", "karja", "कर्ज", "ऋण"]):
+    if any(w in query_lower for w in ["kcc", "kisan credit", "loan", "karja", "कर्ज", "ऋण", "credit card"]):
         for s in schemes:
             if "KCC" in s['name']:
                 return f"🏛️ **{s['name']}**\n\n- 💰 **मुख्य लाभ:** {s['benefit']}\n- 📋 **पात्रता:** {s['eligibility']}\n- 📝 **आवेदन कैसे करें:** {s['how_to_apply']}"
 
-    # 4. Disease & Fertilizer Specific Match
-    if any(w in query_lower for w in ["rust", "ratua", "रतुआ", "peela", "yellow"]):
-        return "🌾 **गेहूं पीला रतुआ (Yellow Rust) का सटीक समाधान:**\n\n1. 🔍 **लक्षण:** पत्तियों पर पीले रंग का पाउडर/धारियां दिखाई देना।\n2. 🧪 **रासायनिक छिड़काव:** Propiconazole 25% EC @ 1ml/L (200 ml प्रति एकड़) पानी में मिलाकर छिड़कें।\n3. 🌿 **जैविक सुरक्षा:** नीम तेल 1500 ppm @ 5ml/L पानी में मिलाकर स्प्रे करें।"
+    if any(w in query_lower for w in ["soil", "mitti", "mridha", "मिट्टी", "jaanch"]):
+        for s in schemes:
+            if "Soil" in s['name']:
+                return f"🏛️ **{s['name']}**\n\n- 💰 **मुख्य लाभ:** {s['benefit']}\n- 📋 **पात्रता:** {s['eligibility']}\n- 📝 **आवेदन कैसे करें:** {s['how_to_apply']}"
 
-    if any(w in query_lower for w in ["bollworm", "sundi", "सूंडी", "keeda", "kida"]):
-        return "🌾 **कपास Pink Bollworm सुरक्षा:**\n\n1. 🎯 **ट्रैप:** प्रति एकड़ 4-5 Pheromone Traps लगाएं।\n2. 🧪 **छिड़काव:** Neem oil (1500 ppm @ 5ml/L) या Profenofos 50% EC का उपयोग करें।"
+    if any(w in query_lower for w in ["sinchai", "drip", "sprinkler", "irrigation", "सिंचाई", "pump"]):
+        for s in schemes:
+            if "Sinchai" in s['name']:
+                return f"🏛️ **{s['name']}**\n\n- 💰 **मुख्य लाभ:** {s['benefit']}\n- 📋 **पात्रता:** {s['eligibility']}\n- 📝 **आवेदन कैसे करें:** {s['how_to_apply']}"
 
-    if any(w in query_lower for w in ["khad", "fertilizer", "urea", "npk", "खाद", "यूरिया"]):
-        return "🌾 **संतुलित उर्वरक एवं खाद प्रबंधन:**\n\n• बुवाई के समय DAP या NPK (12:32:16) की अनुशंसित खुराक दें।\n• पहली सिंचाई (21 दिन) के बाद यूरिया (35-40 kg/एकड़) का टॉप ड्रेसिंग शाम के समय करें।"
+    # 4. FERTILIZER & PESTICIDE INTENTS
+    if any(w in query_lower for w in ["khad", "fertilizer", "urea", "npk", "dap", "खाद", "यूरिया"]):
+        return (
+            "🌾 **संतुलित उर्वरक व खाद प्रबंधन सलाह:**\n\n"
+            "• **बुवाई के समय:** 1 एकड़ हेतु 1 बोरी DAP या NPK (12:32:16) + 10 kg ज़िंक सल्फेट दें।\n"
+            "• **पहली सिंचाई (21 दिन):** 35-40 kg यूरिया प्रति एकड़ शाम के समय छिड़कें।\n"
+            "• **जैविक टिप:** गोबर की पकी खाद या वर्मीकम्पोस्ट (2 टन/एकड़) मिलाने से मिट्टी की उर्वरता बढ़ती है।"
+        )
 
-    # 5. Dynamic Fallback tailored to prompt context
+    if any(w in query_lower for w in ["pest", "keeda", "kida", "dawa", "spray", "कीटनाशक", "दवा"]):
+        return (
+            "🌾 **कीट व रोग नियंत्रण सामान्य सलाह:**\n\n"
+            "1. **जैविक छिड़काव:** शुरुआती कीटों के लिए नीम तेल (Neem Oil 1500 ppm @ 5ml/L) पानी में मिलाकर स्प्रे करें।\n"
+            "2. **फंगल इन्फेक्शन:** कवकनाशी दवा जैसे Copper Oxychloride (3g/L) या Propiconazole (1ml/L) का छिड़काव करें।\n"
+            "3. **सावधानी:** दोपहर की तेज धूप या बारिश के दौरान स्प्रे न करें।"
+        )
+
+    # 5. DYNAMIC CONTEXTUAL FALLBACK
     return (
-        f"🌾 **किसान मित्र सलाह (Kisan Mitra Consultation):**\n\n"
+        f"🌾 **किसान मित्र कृषि परामर्श:**\n\n"
         f"नमस्ते किसान भाई! आपके सवाल (*\"{user_query}\"*) के संबंध में:\n\n"
-        f"• **सलाह:** यदि आपका सवाल किसी विशेष फसल से जुड़ा है (जैसे गेहूं, धान, कपास, टमाटर या गन्ना), तो कृपया फसल का नाम लिखें ताकि हम आपको रोग, खाद व सिंचाई की सटीक जानकारी दे सकें।\n"
-        f"• **सरकारी योजना:** यदि आप वित्तीय मदद या सब्सिडी चाहते हैं, तो आप **PM-KISAN** (₹6000/वर्ष), **PMFBY** (फसल बीमा) या **KCC** योजना का लाभ उठा सकते हैं।\n"
-        f"• **त्वरित प्रश्न:** आप ऊपर दिए गए सुझाव बटनों पर क्लिक करके भी सवाल पूछ सकते हैं!"
+        f"• **फसल सलाह:** यदि आपका सवाल किसी फसल (गेहूं, धान, कपास, आलू, टमाटर, सरसों, गन्ना) से जुड़ा है, तो फसल का नाम लिखें ताकि हम आपको खाद, सिंचाई व रोग की सही दवा बता सकें।\n"
+        f"• **सरकारी योजना:** यदि आप ₹6,000 वित्तीय मदद, फसल बीमा या KCC कर्ज चाहते हैं, तो PM-KISAN या PMFBY लिखकर खोजें।\n"
+        f"• **त्वरित प्रश्न:** आप ऊपर दिए गए सुझाव बटनों पर क्लिक करके भी तुरंत जवाब पा सकते हैं!"
     )
 
-# Web speech text-to-speech component helper
-def render_audio_player(text_to_speak):
-    cleaned_text = text_to_speak.replace("*", "").replace("#", "").replace("\n", " ")
-    encoded_text = urllib.parse.quote(cleaned_text[:300])
-    tts_url = f"https://translate.google.com/translate_tts?ie=UTF-8&q={encoded_text}&tl=hi&client=tw-ob"
-    st.components.v1.html(f"""
-        <div style="margin-top: 8px;">
-            <audio controls style="height: 36px; width: 100%; max-width: 400px; filter: invert(0.8) hue-rotate(90deg);">
-                <source src="{tts_url}" type="audio/mpeg">
-                Your browser does not support audio playback.
-            </audio>
-        </div>
-    """, height=50)
+# Native Web Speech Synthesis Audio Component Helper
+def render_native_tts_button(text_to_speak, unique_id="tts"):
+    cleaned_text = text_to_speak.replace("*", "").replace("#", "").replace("\n", " ").replace("\"", "'")
+    short_text = cleaned_text[:350]
+    
+    components_html = f"""
+    <div style="margin-top: 10px;">
+        <button onclick="playNativeSpeech_{unique_id}()" class="tts-speech-btn">
+            🔊 आवाज में सुनें (Listen in Voice)
+        </button>
+        <button onclick="stopNativeSpeech()" style="background: rgba(239, 68, 68, 0.2); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.4); padding: 10px 16px; border-radius: 12px; font-weight: 700; margin-left: 8px; cursor: pointer;">
+            ⏹️ बंद करें
+        </button>
+    </div>
+
+    <script>
+    function playNativeSpeech_{unique_id}() {{
+        if ('speechSynthesis' in window) {{
+            window.speechSynthesis.cancel();
+            const text = "{short_text}";
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'hi-IN';
+            utterance.rate = 0.95;
+            utterance.pitch = 1.0;
+            window.speechSynthesis.speak(utterance);
+        }} else {{
+            alert('Your browser does not support Speech Synthesis.');
+        }}
+    }}
+    
+    function stopNativeSpeech() {{
+        if ('speechSynthesis' in window) {{
+            window.speechSynthesis.cancel();
+        }}
+    }}
+    </script>
+    """
+    st.components.v1.html(components_html, height=65)
 
 # Session state
 if "messages" not in st.session_state:
@@ -392,15 +553,15 @@ if "messages" not in st.session_state:
 
 # Status Header Bar
 st.markdown("""
-<div class="glass-card" style="padding: 20px 28px; margin-bottom: 24px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+<div class="glass-card" style="padding: 22px 30px; margin-bottom: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
         <div>
             <h1 class="hero-title">🌾 Kisan Mitra | किसान मित्र</h1>
             <p class="hero-subtitle">भारत के किसानों के लिए AI-संचालित स्मार्ट कृषि और योजना सहायक</p>
         </div>
-        <div style="display: flex; gap: 8px;">
-            <span class="badge-emerald">✨ Version 2.0 Pro</span>
-            <span class="badge-gold">⚡ Grounded Multilingual Engine</span>
+        <div style="display: flex; gap: 10px;">
+            <span class="badge-emerald">✨ Version 2.0 Ultra</span>
+            <span class="badge-gold">⚡ Multilingual Engine</span>
         </div>
     </div>
 </div>
@@ -408,9 +569,9 @@ st.markdown("""
 
 if not client:
     st.markdown("""
-    <div style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); padding: 12px 18px; border-radius: 14px; margin-bottom: 20px; color: #FBBF24; display: flex; align-items: center; gap: 10px;">
-        <span style="font-size: 1.3rem;">💡</span>
-        <div><b>Smart Multilingual Knowledge Engine Active:</b> Local grounded dataset active. (Add your Anthropic Claude API key in sidebar for live Claude 3.5 Sonnet response).</div>
+    <div style="background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); padding: 14px 20px; border-radius: 16px; margin-bottom: 22px; color: #FBBF24; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.2);">
+        <span style="font-size: 1.4rem;">💡</span>
+        <div><b>Smart Multilingual RAG Active:</b> Grounded agricultural dataset active. (Add your Anthropic Claude API key in sidebar for live Claude 3.5 Sonnet response).</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -419,18 +580,19 @@ if page == "💬 AI एडवाइजरी चैट (Ask AI)":
     st.markdown("""
     <div class="glass-card">
         <h3 style="color: #34D399; margin-top: 0;">💬 फसल व खेती संबंधी सवाल पूछें</h3>
-        <p style="color: #9CA3AF; font-size: 0.92rem;">फसल रोग, खाद की मात्रा, सिंचाई, बीज या सरकारी योजना — हिंदी, English या Hinglish में टाइप करें</p>
+        <p style="color: #9CA3AF; font-size: 0.94rem;">फसल रोग, खाद की मात्रा, सिंचाई, बीज या सरकारी योजना — हिंदी, English या Hinglish में टाइप करें</p>
     </div>
     """, unsafe_allow_html=True)
 
     # Render previous messages
-    for msg in st.session_state.messages:
+    for idx, msg in enumerate(st.session_state.messages):
         if msg["role"] == "user":
             st.markdown(f'<div class="chat-bubble-user"><b>🧑‍🌾 किसान (Farmer):</b><br>{msg["content"]}</div>', unsafe_allow_html=True)
         else:
             st.markdown(f'<div class="chat-bubble-ai"><b>🌾 किसान मित्र (Kisan Mitra):</b><br>{msg["content"]}</div>', unsafe_allow_html=True)
+            render_native_tts_button(msg["content"], unique_id=f"hist_{idx}")
 
-    st.markdown("<p style='color: #FBBF24; font-weight: 600; margin: 16px 0 8px 0;'>💡 त्वरित प्रश्न उदाहरण (Quick Example Questions):</p>", unsafe_allow_html=True)
+    st.markdown("<p style='color: #FBBF24; font-weight: 700; margin: 18px 0 10px 0;'>💡 त्वरित प्रश्न उदाहरण (Quick Example Questions):</p>", unsafe_allow_html=True)
     example_cols = st.columns(3)
     examples = [
         "🌾 गेहूं में पीला रतुआ रोग है, क्या करूं?",
@@ -466,7 +628,7 @@ if page == "💬 AI एडवाइजरी चैट (Ask AI)":
                 answer = generate_demo_response(query)
             
             st.markdown(f'<div class="chat-bubble-ai"><b>🌾 किसान मित्र (Kisan Mitra):</b><br>{answer}</div>', unsafe_allow_html=True)
-            render_audio_player(answer)
+            render_native_tts_button(answer, unique_id=f"curr_{len(st.session_state.messages)}")
             st.session_state.messages.append({"role": "assistant", "content": answer})
 
 # ---------- PAGE 2: CROP DISEASE CHECK (IMAGE) ----------
@@ -474,7 +636,7 @@ elif page == "📸 फसल रोग पहचान (Crop Disease Check)":
     st.markdown("""
     <div class="glass-card">
         <h3 style="color: #34D399; margin-top: 0;">📸 AI फसल रोग एवं कीट जांच</h3>
-        <p style="color: #9CA3AF; font-size: 0.92rem;">प्रभावित पत्ती, फल या पौधे की स्पष्ट फोटो अपलोड करें। AI तुरंत बीमारी पहचानेगा और सही दवा बताएगा।</p>
+        <p style="color: #9CA3AF; font-size: 0.94rem;">प्रभावित पत्ती, फल या पौधे की स्पष्ट फोटो अपलोड करें। AI तुरंत बीमारी पहचानेगा और सही दवा बताएगा।</p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -523,7 +685,7 @@ elif page == "📸 फसल रोग पहचान (Crop Disease Check)":
                         diag_result = "🔍 **रोग निदान रिपोर्ट (Diagnosis Report):**\n\n- 🌱 **संभावित फसल:** गेहूं / टमाटर (Leaf Sample)\n- ⚠️ **पहचाना गया रोग:** Early Blight / Fungal Leaf Spot (विश्वास स्तर: 88%)\n- 🧪 **तुरंत उपचार (Treatment Steps):**\n  1. प्रभावित पत्तियों को तोड़कर खेत से दूर नष्ट करें।\n  2. **कॉपर ऑक्सीक्लोराइड (Copper Oxychloride)** 3 ग्राम/लीटर पानी या नीम तेल (5ml/L) का छिड़काव करें।\n  3. शाम के समय सिंचाई करें और पत्तियों पर पानी का भराव न होने दें।"
                     
                     st.markdown(f'<div class="glass-card" style="border-color: #34D399;">{diag_result}</div>', unsafe_allow_html=True)
-                    render_audio_player(diag_result)
+                    render_native_tts_button(diag_result, unique_id="diag_tts")
         else:
             st.info("👈 फोटो अपलोड करें और 'तुरंत जांच करें' बटन दबाएं।")
 
@@ -532,7 +694,7 @@ elif page == "🌦️ स्मार्ट मौसम सलाह (Weather A
     st.markdown("""
     <div class="glass-card">
         <h3 style="color: #34D399; margin-top: 0;">🌦️ मौसम आधारित कृषि सलाह</h3>
-        <p style="color: #9CA3AF; font-size: 0.92rem;">Open-Meteo API के माध्यम से 5-दिन का सटीक मौसम पूर्वानुमान और सिंचाई व स्प्रे प्रबंधन सलाह</p>
+        <p style="color: #9CA3AF; font-size: 0.94rem;">Open-Meteo API के माध्यम से 5-दिन का सटीक मौसम पूर्वानुमान और सिंचाई व स्प्रे प्रबंधन सलाह</p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -607,7 +769,7 @@ elif page == "🌦️ स्मार्ट मौसम सलाह (Weather A
                         w_adv = f"🌦️ **{crop_choice} के लिए मौसम सलाह:**\n\nआने वाले 5 दिनों में तापमान {min(daily['temperature_2m_min'])}°C से {max(daily['temperature_2m_max'])}°C के मध्य रहेगा। कुल बारिश {sum(daily['precipitation_sum']):.1f}mm सम्भावित है।\n\n- 💧 **सिंचाई प्रबंधन:** यदि बारिश 5mm से अधिक है तो 2 दिन सिंचाई टालें।\n- 🛑 **सावधानी:** हवा की गति अधिक होने पर दवाओं का स्प्रे न करें।"
 
                     st.markdown(f'<div class="glass-card" style="border-color: #FBBF24;">{w_adv}</div>', unsafe_allow_html=True)
-                    render_audio_player(w_adv)
+                    render_native_tts_button(w_adv, unique_id="weather_tts")
             except Exception as e:
                 st.error(f"Weather API Error: {e}")
 
@@ -624,6 +786,7 @@ elif page == "🏛️ सरकारी योजनाएं (Govt Schemes)":
             with st.spinner("📋 योजनाओं का मिलान किया जा रहा है..."):
                 matched_answer = generate_demo_response(need)
                 st.markdown(f'<div class="glass-card" style="border-color: #34D399;">{matched_answer}</div>', unsafe_allow_html=True)
+                render_native_tts_button(matched_answer, unique_id="scheme_tts")
 
     st.markdown("---")
     st.subheader("📋 सभी पंजीकृत योजनाएं (All Available Schemes)")
@@ -640,7 +803,7 @@ elif page == "🏛️ सरकारी योजनाएं (Govt Schemes)":
 
 st.markdown("---")
 st.markdown("""
-<div style="text-align: center; color: #6EE7B7; font-size: 0.85rem; padding: 16px 0;">
+<div style="text-align: center; color: #6EE7B7; font-size: 0.88rem; padding: 16px 0;">
     🌾 <b>Kisan Mitra</b> | Built for India's underserved farmers | GDG IIIT Allahabad OOSC 4.0 Hackathon
 </div>
 """, unsafe_allow_html=True)
