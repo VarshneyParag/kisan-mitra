@@ -2,7 +2,7 @@
 🌾 Kisan Mitra (किसान मित्र) - AI-Powered Farmer Advisory Assistant
 Built for OOSC 4.0 Hackathon - Problem Statement 5: AI for Public Good
 
-Ultimate Version: High-Octane Glassmorphism UI, Click Ripple Animations, Native Web Speech Audio, & Stateful Conversational RAG Engine
+Ultimate Version: High-Octane Glassmorphism UI, Click Ripple Animations, Native Web Speech Audio, Live Dynamic Language Switcher (Hindi/English/Hinglish), & Stateful RAG Engine
 """
 
 import streamlit as st
@@ -345,12 +345,15 @@ with st.sidebar:
     </div>
     """, unsafe_allow_html=True)
 
-# ---------- CLAUDE CLIENT SETUP ----------
+# ---------- SAFE CLAUDE CLIENT SETUP ----------
 def get_client():
     api_key = api_key_input.strip() or os.environ.get("ANTHROPIC_API_KEY", "")
     if not api_key:
         try:
-            api_key = st.secrets.get("ANTHROPIC_API_KEY", "")
+            # Check secrets safely without raising Streamlit warning
+            secrets_path = os.path.join(BASE_DIR, ".streamlit", "secrets.toml")
+            if os.path.exists(secrets_path):
+                api_key = st.secrets.get("ANTHROPIC_API_KEY", "")
         except Exception:
             api_key = ""
     if api_key and HAS_ANTHROPIC:
@@ -372,27 +375,36 @@ def build_context():
         ctx += f"- {c['crop']} ({c['season']}): Common issues: {', '.join(c['common_issues'])}. Advisory: {c['advisory']}\n"
     return ctx
 
-SYSTEM_PROMPT = """You are Kisan Mitra (किसान मित्र), an expert, empathetic AI agricultural consultant for Indian farmers.
+SYSTEM_PROMPT = f"""You are Kisan Mitra (किसान मित्र), an expert, empathetic AI agricultural consultant for Indian farmers.
+Target Language Preference: {lang_hint}.
 Rules:
-- Reply in the EXACT language style used by the farmer (Hindi, English, or Hinglish). Keep vocabulary accessible.
+- Reply in the language requested by the user or preferred in sidebar ({lang_hint}). Keep vocabulary accessible.
 - Keep answers structured with bullet points, practical step-by-step guidance, and exact dosages/measures.
 - Ground your answers in the provided schemes & crop advisory database.
 - If a crop issue is reported, list 1) Organic/cultural remedy, 2) Safe chemical remedy with dosage, 3) Preventive tip.
 - Always remain respectful, encouraging, and clear.
 """ + build_context()
 
-# ---------- STATEFUL MULTILINGUAL INTENT & RAG KNOWLEDGE ENGINE ----------
+# ---------- DYNAMIC MULTILINGUAL INTENT & PEST/DISEASE KNOWLEDGE ENGINE ----------
 def generate_demo_response(user_query):
     query_lower = user_query.lower().strip()
+    is_hindi_mode = "हिंदी" in lang_hint
+    is_english_mode = "English" in lang_hint
     
     # 1. SHORT CONVERSATIONAL ACKNOWLEDGMENTS & META INTENTS
     if query_lower in ["ok", "okay", "theek hai", "thik hai", "accha", "achha", "thanks", "thank you", "shukriya", "धन्यवाद", "batao kuch bhi", "kya puchu main", "kya puchun", "kya poochu"]:
         if query_lower in ["ok", "okay", "theek hai", "thik hai", "accha", "achha", "thanks", "thank you", "shukriya", "धन्यवाद"]:
+            if is_english_mode:
+                return "🌾 **You are welcome, farmer friend!**\n\nIf you have any further questions regarding crops, fertilizers, irrigation, or government schemes, feel free to ask!"
             return "🌾 **आपका स्वागत है किसान भाई!**\n\nयदि आपकी फसल (गेहूं, सरसों, धान), सिंचाई, खाद या सरकारी योजना से जुड़ा कोई और सवाल हो तो निस्संदेह पूछें।"
         else:
+            if is_english_mode:
+                return "🌾 **You can ask me questions on these topics:**\n\n- 🌾 **Crop Advisory:** Sowing & pest management for Wheat, Mustard, Paddy, Cotton, Potato, Tomato, Sugarcane.\n- 💧 **Irrigation & Fertilizer:** Dosage for Urea/NPK & optimal watering stages.\n- 🏛️ **Govt Schemes:** PM-KISAN ₹6,000 credit, PMFBY Insurance, or KCC Loan."
             return "🌾 **आप मुझसे इन मुख्य विषयों पर सवाल पूछ सकते हैं:**\n\n- 🌾 **फसल सलाह:** गेहूं, सरसों, धान, कपास, आलू, टमाटर या गन्ने की बुवाई व रोग नियंत्रण।\n- 💧 **सिंचाई व खाद:** पानी कब दें और यूरिया/NPK की सही मात्रा।\n- 🏛️ **सरकारी योजनाएं:** PM-KISAN ₹6,000 किश्त, फसल बीमा (PMFBY) या KCC कर्ज।"
 
     if any(w in query_lower for w in ["hi", "hello", "namaste", "नमस्ते", "kaise ho", "kya hal", "राम राम", "pranam"]):
+        if is_english_mode:
+            return "🌾 **Greetings, Farmer Friend!**\n\nI am **Kisan Mitra**, your AI farming assistant. I provide crop disease diagnosis, irrigation timing, fertilizer dosages, and government scheme guidance. How can I assist you today?"
         return "🌾 **नमस्ते किसान भाई!**\n\nमैं आपका **किसान मित्र** हूँ। मैं फसल रोग, सिंचाई, खाद (यूरिया/NPK), कीट नियंत्रण, मौसम और सरकारी योजनाओं (जैसे PM-KISAN, PMFBY, KCC) की सटीक जानकारी देता हूँ। आप अपनी फसल या समस्या के बारे में कोई भी सवाल पूछ सकते हैं!"
 
     if any(w in query_lower for w in ["maine kya kaha", "mera sawal", "kya bola maine", "pichla sawal"]):
@@ -401,7 +413,18 @@ def generate_demo_response(user_query):
         prev_q = last_user_msgs[-2] if len(last_user_msgs) >= 2 else user_query
         return f"🌾 **आपने पूछा था:** *\"{prev_q}\"*\n\nक्या आप इसके बारे में कुछ और विस्तार से जानना चाहते हैं (जैसे फसल का रोग, खाद की मात्रा, सिंचाई समय या सरकारी सब्सिडी)?"
 
-    # 2. CROP SYNONYMS & STATE TRACKING
+    # 2. PEST IDENTIFICATION & DIAGNOSIS GUIDANCE ("konse keede lagte hain", "pata kaise karein")
+    if any(w in query_lower for w in ["konse keede", "keeda kaise", "pata kaise", "keede lagte", "pata kru", "pata karu", "pehchan", "लक्षण"]):
+        return (
+            "🔍 **फसल में कीटों व रोगों की पहचान कैसे करें (Pest & Disease Identification Guide):**\n\n"
+            "1. 🟡 **पत्तियों का पीला पड़ना (Yellowing):** नाइट्रोजन/आयरन की कमी या पीला रतुआ/फंगल अटैक का संकेत है।\n"
+            "2. 🦟 **पत्तियों के पीछे छोटे कीट (Aphids/Whitefly):** पत्तियों पर चिपचिपा रस या सफेद/काले छोटे कीड़े दिखने पर नीम तेल (5ml/L) का छिड़काव करें।\n"
+            "3. 🐛 **फलों/कलियों में सुराख (Bollworm/Borer):** तना छेदक या गुलाबी सूंडी के लक्षण हैं — फेरोमोन ट्रैप (4-5 प्रति एकड़) लगाएं।\n"
+            "4. 🍂 **पत्तियों पर गोल धब्बे (Blight):** कवकनाशी Copper Oxychloride (3g/L) या Propiconazole का छिड़काव करें।\n\n"
+            "💡 **सुझाव:** आप ऊपर **'📸 फसल रोग पहचान'** टैब में पत्ती की फोटो अपलोड करके भी 2 सेकंड में बीमारी जांच सकते हैं!"
+        )
+
+    # 3. CROP SYNONYMS & STATE TRACKING
     crop_synonyms = {
         "Wheat": ["wheat", "gehu", "gehun", "गेहूं", "गेहुं", "गेहूँ"],
         "Mustard": ["mustard", "sarson", "sarso", "सरसों", "सरसो"],
@@ -413,7 +436,6 @@ def generate_demo_response(user_query):
         "Maize": ["maize", "corn", "makka", "bhutta", "मक्का"]
     }
     
-    # Check if a crop is mentioned in the query
     detected_crop = None
     for crop_name, syns in crop_synonyms.items():
         if any(s in query_lower for s in syns):
@@ -423,14 +445,16 @@ def generate_demo_response(user_query):
 
     active_crop = st.session_state.get("active_crop")
 
-    # 3. INTENT DETECTION (IRRIGATION / FERTILIZER / DISEASE / SCHEME)
+    # 4. INTENT DETECTION (IRRIGATION / FERTILIZER / DISEASE / SCHEME)
     is_irrigation_query = any(w in query_lower for w in ["sichai", "sinchai", "paani", "pani", "water", "irrigation", "सिंचाई", "पानी", "kab du", "kab de"])
     is_fertilizer_query = any(w in query_lower for w in ["khad", "fertilizer", "urea", "yuriya", "npk", "dap", "खाद", "यूरिया", "कितना डाले"])
     is_disease_query = any(w in query_lower for w in ["bimari", "rog", "keeda", "kida", "pest", "spray", "dawa", "दवा", "कीड़ा", "बीमारी", "रतुआ", "rust", "sundi"])
 
-    # 4. CONTEXTUAL IRRIGATION RESPONSES
+    # 5. CONTEXTUAL IRRIGATION RESPONSES
     if is_irrigation_query:
         if active_crop == "Wheat":
+            if is_english_mode:
+                return "🌾 **Optimal Wheat Irrigation Schedule (4 Stages):**\n\n1. **1st Irrigation (CRI Stage):** 21 days after sowing (critical tillering stage).\n2. **2nd Irrigation:** 40-45 days (tillering completion).\n3. **3rd Irrigation:** 65-70 days (flowering stage).\n4. **4th Irrigation:** 90-95 days (grain filling stage)."
             return "🌾 **गेहूं में सिंचाई का सही समय (4 मुख्य अवस्थाएं):**\n\n1. **पहली सिंचाई (CRI स्टेज):** बुवाई के 21 दिन बाद (यह किल्ले निकलने का सबसे मुख्य समय है)।\n2. **दूसरी सिंचाई:** बुवाई के 40-45 दिन बाद (कल्ले बनते समय)।\n3. **तीसरी सिंचाई:** 65-70 दिन बाद (फूल आते समय)।\n4. **चौथी सिंचाई:** 90-95 दिन बाद (दाना भरते समय)।\n\n💡 **टिप:** तेज हवा चलने पर सिंचाई न करें, वरना गेहूं की फसल गिर सकती है।"
         elif active_crop == "Mustard":
             return "🌾 **सरसों में सिंचाई का सही समय:**\n\n1. **पहली सिंचाई:** बुवाई के 30-35 दिन बाद (फूल आने से ठीक पहले)।\n2. **दूसरी सिंचाई:** बुवाई के 60-65 दिन बाद (फली बनते समय)।\n\n💡 **विशेष सावधानी:** फूल खिलते समय सिंचाई न करें, वरना फूल झड़ सकते हैं।"
@@ -439,7 +463,7 @@ def generate_demo_response(user_query):
         else:
             return "🌾 **फसल सिंचाई सामान्य सलाह:**\n\n• **गेहूं:** पहली सिंचाई 21वें दिन (CRI स्टेज) और दाना भरते समय करें।\n• **सरसों:** पहली सिंचाई 30-35 दिन (फूल से पहले) पर करें।\n• **धान:** रोपाई के बाद खेत में नमी बनाए रखें।\n\n*(यदि आपकी फसल अलग है, तो फसल का नाम जैसे गेहूं या सरसों लिखें)*"
 
-    # 5. CONTEXTUAL FERTILIZER RESPONSES
+    # 6. CONTEXTUAL FERTILIZER RESPONSES
     if is_fertilizer_query:
         if active_crop == "Wheat":
             return "🌾 **गेहूं में खाद की सही मात्रा (प्रति एकड़):**\n\n- **बुवाई के समय:** 1 बोरी DAP (50 kg) + 10 kg जिंक सल्फेट।\n- **पहली सिंचाई (21 दिन):** 35-40 kg यूरिया टॉप-ड्रेसिंग करें।"
@@ -448,7 +472,7 @@ def generate_demo_response(user_query):
         else:
             return "🌾 **खाद प्रबंधन सलाह:**\n\n• बुवाई पर NPK (12:32:16) या DAP दें।\n• पहली सिंचाई के बाद यूरिया की संतुलित खुराक शाम के समय दें।"
 
-    # 6. IF CROP WAS JUST SPECIFIED
+    # 7. IF CROP WAS JUST SPECIFIED
     if detected_crop:
         crop_details = {
             "Wheat": ("गेहूं (Wheat)", "पीला रतुआ (Yellow Rust), माहूं/चेपा", "बुवाई 1-15 नवंबर के बीच करें। क्राउन रूट (21 दिन) और दाना भरने पर हल्की सिंचाई ज़रूर करें। पीला रतुआ दिखे तो Propiconazole 25% EC @ 1ml/L छिड़कें।"),
@@ -461,6 +485,8 @@ def generate_demo_response(user_query):
             "Maize": ("मक्का (Maize)", "फॉल आर्मीवॉर्म (Fall Armyworm)", "Emamectin Benzoate 5% SG @ 0.4g/L पानी में मिलाकर पौधे की फनल में छिड़कें।")
         }
         name, issues, adv = crop_details.get(detected_crop, ("फसल", "कीट व रोग", "संतुलित सिंचाई व खाद दें।"))
+        if is_english_mode:
+            return f"🌾 **{detected_crop} Crop Advisory:**\n\n• ⚠️ **Common Pests & Diseases:** {issues}\n• 💡 **Expert Advice:** {adv}\n• 💧 **Irrigation Question?** Type *'sichai kab du'* to get optimal watering timing!"
         return (
             f"🌾 **{name} की सम्पूर्ण कृषि सलाह:**\n\n"
             f"• ⚠️ **मुख्य रोग व कीट:** {issues}\n"
@@ -468,7 +494,7 @@ def generate_demo_response(user_query):
             f"• 💧 **सिंचाई पूछें:** सिंचाई का सही समय जानने के लिए *'sichai kab du'* लिखें!"
         )
 
-    # 7. GOVERNMENT SCHEMES INTENTS
+    # 8. GOVERNMENT SCHEMES INTENTS
     if any(w in query_lower for w in ["pm-kisan", "pm kisan", "kisan nidhi", "6000", "samman nidhi", "kist", "किश्त"]):
         for s in schemes:
             if "PM-KISAN" in s['name']:
@@ -484,19 +510,23 @@ def generate_demo_response(user_query):
             if "KCC" in s['name']:
                 return f"🏛️ **{s['name']}**\n\n- 💰 **मुख्य लाभ:** {s['benefit']}\n- 📋 **पात्रता:** {s['eligibility']}\n- 📝 **आवेदन कैसे करें:** {s['how_to_apply']}"
 
-    # 8. DYNAMIC FALLBACK
+    # 9. DYNAMIC FALLBACK
+    if is_english_mode:
+        return f"🌾 **Kisan Mitra Advisory:**\n\nRegarding your question (*\"{user_query}\"*):\n\n• **Crop Advisory:** Please mention your crop (Wheat, Mustard, Paddy, Cotton, Potato, Tomato, Sugarcane) so we can provide exact pest control, fertilizer & irrigation schedule.\n• **Government Schemes:** Type PM-KISAN, PMFBY (Insurance), or KCC for eligibility & application steps.\n• **Quick Examples:** Click any of the example prompt buttons above!"
+
     return (
         f"🌾 **किसान मित्र कृषि परामर्श:**\n\n"
         f"नमस्ते किसान भाई! आपके सवाल (*\"{user_query}\"*) के संबंध में:\n\n"
         f"• **फसल सलाह:** अपनी फसल (गेहूं, सरसों, धान, कपास, आलू, टमाटर) का नाम लिखें ताकि हम खाद, सिंचाई व रोग की सही दवा बता सकें।\n"
         f"• **सरकारी योजना:** यदि आप ₹6,000 वित्तीय मदद, फसल बीमा या KCC कर्ज चाहते हैं, तो PM-KISAN या PMFBY लिखकर खोजें।\n"
-        f"• **त्वरित प्रश्न:** आप ऊपर दिए गए उदाहरण बटनों पर क्लिक करके भी तुरंत जवाब पा सकते हैं!"
+        f"• **त्वरित प्रश्न:** आप ऊपर दिए गए सुझाव बटनों पर क्लिक करके भी तुरंत जवाब पा सकते हैं!"
     )
 
 # Native Web Speech Synthesis Audio Component Helper
 def render_native_tts_button(text_to_speak, unique_id="tts"):
     cleaned_text = text_to_speak.replace("*", "").replace("#", "").replace("\n", " ").replace("\"", "'")
     short_text = cleaned_text[:350]
+    tts_lang = 'en-US' if 'English' in lang_hint else 'hi-IN'
     
     components_html = f"""
     <div style="margin-top: 10px;">
@@ -514,7 +544,7 @@ def render_native_tts_button(text_to_speak, unique_id="tts"):
             window.speechSynthesis.cancel();
             const text = "{short_text}";
             const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'hi-IN';
+            utterance.lang = '{tts_lang}';
             utterance.rate = 0.95;
             utterance.pitch = 1.0;
             window.speechSynthesis.speak(utterance);
@@ -554,14 +584,14 @@ st.markdown("""
 
 if not client:
     st.markdown("""
-    <div style="background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); padding: 14px 20px; border-radius: 16px; margin-bottom: 22px; color: #FBBF24; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.2);">
+    <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); padding: 14px 20px; border-radius: 16px; margin-bottom: 22px; color: #34D399; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.2);">
         <span style="font-size: 1.4rem;">💡</span>
-        <div><b>Smart Stateful Multilingual RAG Active:</b> Local grounded dataset active. (Add your Anthropic Claude API key in sidebar for live Claude 3.5 Sonnet response).</div>
+        <div><b>Smart Stateful Multilingual RAG Active:</b> Grounded agricultural dataset active. (Add your Anthropic Claude API key in sidebar for live Claude 3.5 Sonnet response).</div>
     </div>
     """, unsafe_allow_html=True)
 
 # ---------- PAGE 1: AI CHAT ADVISORY ----------
-if page == "💬 AI एडवाइजरी चैट (Ask AI)":
+if page in ["💬 AI एडवाइजरी चैट (Ask AI)", "💬 Ask AI Advisory"]:
     st.markdown("""
     <div class="glass-card">
         <h3 style="color: #34D399; margin-top: 0;">💬 फसल व खेती संबंधी सवाल पूछें</h3>
@@ -617,7 +647,7 @@ if page == "💬 AI एडवाइजरी चैट (Ask AI)":
             st.session_state.messages.append({"role": "assistant", "content": answer})
 
 # ---------- PAGE 2: CROP DISEASE CHECK (IMAGE) ----------
-elif page == "📸 फसल रोग पहचान (Crop Disease Check)":
+elif page in ["📸 फसल रोग पहचान (Crop Disease Check)", "📸 Crop Disease Check"]:
     st.markdown("""
     <div class="glass-card">
         <h3 style="color: #34D399; margin-top: 0;">📸 AI फसल रोग एवं कीट जांच</h3>
@@ -675,7 +705,7 @@ elif page == "📸 फसल रोग पहचान (Crop Disease Check)":
             st.info("👈 फोटो अपलोड करें और 'तुरंत जांच करें' बटन दबाएं।")
 
 # ---------- PAGE 3: WEATHER ADVISORY ----------
-elif page == "🌦️ स्मार्ट मौसम सलाह (Weather Advisory)":
+elif page in ["🌦️ स्मार्ट मौसम सलाह (Weather Advisory)", "🌦️ Weather Advisory"]:
     st.markdown("""
     <div class="glass-card">
         <h3 style="color: #34D399; margin-top: 0;">🌦️ मौसम आधारित कृषि सलाह</h3>
@@ -759,7 +789,7 @@ elif page == "🌦️ स्मार्ट मौसम सलाह (Weather A
                 st.error(f"Weather API Error: {e}")
 
 # ---------- PAGE 4: GOVT SCHEMES ----------
-elif page == "🏛️ सरकारी योजनाएं (Govt Schemes)":
+elif page in ["🏛️ सरकारी योजनाएं (Govt Schemes)", "🏛️ Govt Schemes"]:
     st.header("🏛️ सरकारी योजनाएं एवं सब्सिडी (Government Schemes)")
     st.caption("केंद्र एवं राज्य सरकार की प्रमुख किसान कल्याण योजनाएं")
 
